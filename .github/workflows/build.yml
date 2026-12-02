@@ -3,7 +3,11 @@ name: Build Tether APK
 on:
   push:
     branches: [main, master]
+    tags: ['v*']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -32,12 +36,12 @@ jobs:
       - name: Ensure Android scaffold
         run: |
           if [ ! -f android/gradlew ]; then
-            echo "android/ 缺失，用当前 Flutter SDK 生成标准骨架"
+            echo "android/ 缺失，使用当前 Flutter SDK 生成标准工程骨架"
             flutter create --platforms=android --org com --project-name tether /tmp/scaffold
             rm -rf android
             cp -R /tmp/scaffold/android .
           else
-            echo "使用仓库内自带的 android/ 工程"
+            echo "使用仓库自带的 android/ 工程"
           fi
 
       - name: Apply native HID layer
@@ -78,16 +82,26 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
-      - name: Rename artifact
+      - name: Collect artifact
         run: |
           mkdir -p out
           cp build/app/outputs/flutter-apk/app-release.apk out/Tether.apk
           ls -lh out
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Tether-APK
           path: out/Tether.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Attach APK to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp out/Tether.apk "out/Tether-${VERSION}.apk"
+          gh release upload "$GITHUB_REF_NAME" "out/Tether-${VERSION}.apk" --clobber
+          echo "已上传 Tether-${VERSION}.apk 至 Release $GITHUB_REF_NAME"
