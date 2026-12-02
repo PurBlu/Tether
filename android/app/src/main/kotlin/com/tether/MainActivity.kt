@@ -89,6 +89,11 @@ class MainActivity : FlutterActivity() {
                     }
                 }
 
+                "setLocale" -> {
+                    HidService.setLanguage(call.argument<String>("code") ?: "zh")
+                    result.success(true)
+                }
+
                 "setKeepAlive" -> {
                     hid.updateKeepAliveSetting(call.argument<Boolean>("enabled") ?: true)
                     result.success(true)

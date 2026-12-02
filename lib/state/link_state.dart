@@ -44,16 +44,6 @@ class LinkState extends ChangeNotifier {
     return DateTime.now().difference(since!);
   }
 
-  String get uptimeText {
-    final d = uptime;
-    final h = d.inHours;
-    final m = d.inMinutes % 60;
-    final s = d.inSeconds % 60;
-    return h > 0
-        ? '$h 小时 $m 分'
-        : (m > 0 ? '$m 分 $s 秒' : '$s 秒');
-  }
-
   void bind() {
     _sub ??= hid.events.listen(_onEvent);
     refresh();
@@ -65,11 +55,11 @@ class LinkState extends ChangeNotifier {
 
     if (settings.autoReconnect) {
       Future.delayed(const Duration(milliseconds: 900), () {
-        log.add(LogKind.sys, '冷启动自动重连已开启，正在注册 HID');
+        log.add(LogKind.sys, 'cold start: auto-reconnect enabled, registering HID');
         ensureRegistered();
       });
     } else {
-      log.add(LogKind.sys, '冷启动自动重连已关闭');
+      log.add(LogKind.sys, 'cold start: auto-reconnect disabled');
     }
   }
 
@@ -124,11 +114,11 @@ class LinkState extends ChangeNotifier {
           address = e.str('address');
           since = DateTime.now();
           lastError = null;
-          log.add(LogKind.conn, '已连接：$deviceName $address');
+          log.add(LogKind.conn, 'connected: $deviceName $address');
         } else {
           connected = false;
           since = null;
-          log.add(LogKind.conn, '连接已断开');
+          log.add(LogKind.conn, 'disconnected');
         }
         _applyEngine(on);
         notifyListeners();
@@ -137,7 +127,7 @@ class LinkState extends ChangeNotifier {
       case 'recovering':
         recovering = e.data['recovering'] == true;
         log.add(LogKind.conn,
-            recovering ? '正在自动恢复连接（${e.str('reason')}）' : '连接已恢复');
+            recovering ? 'recovering (${e.str('reason')})' : 'connection restored');
         notifyListeners();
         break;
 
@@ -158,29 +148,29 @@ class LinkState extends ChangeNotifier {
 
       case 'appStatus':
         registered = e.data['registered'] == true;
-        log.add(LogKind.conn, 'HID 注册状态：$registered');
+        log.add(LogKind.conn, 'HID registration: $registered');
         notifyListeners();
         break;
 
       case 'discoverable':
         discoverable = e.data['discoverable'] == true;
         final d = e.data['duration'];
-        log.add(LogKind.conn, '可发现状态：$discoverable ${d != null ? "($d 秒)" : ""}');
+        log.add(LogKind.conn, 'discoverable: $discoverable${d != null ? " (${d}s)" : ""}');
         notifyListeners();
         break;
 
       case 'bonded':
-        log.add(LogKind.conn, '配对成功：${e.str('name')}');
+        log.add(LogKind.conn, 'paired: ${e.str('name')}');
         notifyListeners();
         break;
 
       case 'log':
-        log.add(LogKind.sys, '[原生] ${e.str('msg')}');
+        log.add(LogKind.sys, '[native] ${e.str('msg')}');
         break;
 
       case 'error':
         lastError = e.str('msg');
-        log.add(LogKind.err, '原生错误：${e.str('code')} ${e.str('msg')}');
+        log.add(LogKind.err, 'native error: ${e.str('code')} ${e.str('msg')}');
         notifyListeners();
         break;
     }
@@ -201,7 +191,7 @@ class LinkState extends ChangeNotifier {
 
   /// 用户主动断开：先置原生标记，再断链，之后所有自动重连失效
   Future<void> userDisconnect() async {
-    log.add(LogKind.conn, '用户点击断开（已锁死自动重连）');
+    log.add(LogKind.conn, 'manual disconnect (auto-reconnect blocked)');
     await hid.disconnect();
     connected = false;
     since = null;
@@ -211,14 +201,14 @@ class LinkState extends ChangeNotifier {
   }
 
   Future<void> userConnectFresh() async {
-    log.add(LogKind.conn, '用户重新发起连接（解除断开锁）');
+    log.add(LogKind.conn, 'manual reconnect (block cleared)');
     await hid.clearManualDisconnect();
     await ensureRegistered();
   }
 
   /// 断线后手动催一次：不清注册、不重配对，只是让手机重新广播 HID 服务
   Future<void> broadcastAgain() async {
-    log.add(LogKind.conn, '手动重新广播 HID');
+    log.add(LogKind.conn, 'manual HID re-advertise');
     await hid.clearManualDisconnect();
     await hid.recoverNow();
     recovering = true;

@@ -7,8 +7,8 @@ Tether 通过经典蓝牙 HID 协议，将 Android 手机作为 macOS 的无线�
 
 - **运行环境：** Android 9（API 28）及以上
 - **目标主机：** macOS 12 及以上
-- **界面语言：** 简体中文
-- **当前版本：** 1.0.0
+- **界面语言：** 英文、简体中文（默认跟随系统，可手动指定）
+- **当前版本：** 1.1.0
 
 ---
 
@@ -230,7 +230,26 @@ storeType=PKCS12
 | 无法输入中文 | 在 Mac 上添加并切换至「Unicode 十六进制输入」，然后在应用中启用 Unicode Hex 模式 |
 | 锁屏后连接中断 | 保持「锁屏保持连接」开启，并允许应用发送通知 |
 
+## 本地化
+
+界面提供英文与简体中文两种语言。文案存放于 `lib/l10n/app_en.arb` 与 `lib/l10n/app_zh.arb`，
+Dart 绑定由 `flutter gen-l10n` 在 `flutter pub get` 与 `flutter build` 期间生成。
+
+```bash
+flutter gen-l10n    # 重新生成 lib/l10n/app_localizations*.dart
+```
+
+`app_en.arb` 为模板文件，新增文案须先写入该文件。如需增加语言，在 `lib/l10n` 下新增
+`app_<code>.arb`，并在 `lib/main.dart` 的 `supportedLocales` 中登记。前台服务通知同样遵循
+应用内语言设置。
+
 ## 版本信息
+
+**1.1.0** —— 本地化版本。
+
+- 界面支持英文与简体中文，可在设置中切换或跟随系统语言
+- 全部界面文案抽取至 ARB 资源；诊断日志统一为英文
+- 前台服务通知随应用内语言切换
 
 **1.0.0** —— 首个公开版本。
 

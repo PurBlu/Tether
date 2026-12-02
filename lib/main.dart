@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -11,6 +10,7 @@ import 'core/hid_channel.dart';
 import 'core/pointer_engine.dart';
 import 'core/sender.dart';
 import 'core/settings.dart';
+import 'l10n/app_localizations.dart';
 import 'state/link_state.dart';
 import 'ui/app_shell.dart';
 import 'ui/theme.dart';
@@ -26,13 +26,20 @@ Future<void> main() async {
   final hid = HidChannel()..init();
   final engine = PointerEngine(hid: hid, settings: settings, log: log);
   final sender = KeySender(hid: hid, settings: settings, log: log);
-  final link = LinkState(hid: hid, log: log, settings: settings, engine: engine);
+  final link = LinkState(hid: hid, settings: settings, log: log, engine: engine);
 
-  log.add(LogKind.sys, 'App 启动，恢复设置：灵敏度 ${settings.sensitivity} / ${settings.axisSummary}');
+  log.add(
+    LogKind.sys,
+    'app start: gain ${settings.sensitivity}, axes swap=${settings.swapXY} '
+        'invX=${settings.invertX} invY=${settings.invertY}',
+  );
 
   await hid.setAutoReconnect(settings.autoReconnect);
+  await hid.setLocale(_effectiveLanguage(settings));
+
   settings.addListener(() {
     unawaited(hid.setAutoReconnect(settings.autoReconnect));
+    unawaited(hid.setLocale(_effectiveLanguage(settings)));
     if (settings.wakeLock) {
       WakelockPlus.enable();
     } else {
@@ -58,26 +65,32 @@ Future<void> main() async {
   );
 }
 
+/// Resolves the language actually used by the UI, so the foreground service can
+/// localize its notification with the same choice.
+String _effectiveLanguage(SettingsState s) {
+  if (s.language == 'en' || s.language == 'zh') return s.language;
+  final sys = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  return sys == 'en' ? 'en' : 'zh';
+}
+
 class TetherApp extends StatelessWidget {
   const TetherApp({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final settings = context.watch<SettingsState>();
     return MaterialApp(
-      title: 'Tether',
+      onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: ThemeMode.system,
-      // 系统组件（文本选择菜单、日期选择器等）的中文来自这里。
-      // 不注册 delegates 时 Flutter 只内置英文，所以"复制/粘贴"会显示英文。
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('zh', 'CN'), Locale('en', 'US')],
-      locale: const Locale('zh', 'CN'),
+      // Generated delegates: Material, Cupertino and Widgets localizations for
+      // both locales, so system widgets (text selection menu, dialogs) follow
+      // the selected language.
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: settings.localeOverride,
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         physics: const BouncingScrollPhysics(),
       ),

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/pointer_engine.dart';
 import '../../core/sender.dart';
 import '../../core/settings.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/link_state.dart';
 import '../widgets/common.dart';
 
@@ -19,25 +20,26 @@ class TouchpadPage extends StatefulWidget {
 class _TouchpadPageState extends State<TouchpadPage> {
   int _lastWarn = 0;
 
-  void _warnIfOffline(BuildContext context) {
+  void _warnIfOffline(BuildContext context, String message) {
     final now = DateTime.now().millisecondsSinceEpoch;
     if (now - _lastWarn < 3000) return;
     _lastWarn = now;
-    showToast(context, '尚未连接 Mac，请先在「设备」页开启配对模式', error: true);
+    showToast(context, message, error: true);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final link = context.watch<LinkState>();
     final engine = context.read<PointerEngine>();
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('触摸板'),
+        title: Text(l.navTouchpad),
         actions: [
           IconButton(
-            tooltip: '手势说明',
+            tooltip: l.tpHelpTitle,
             icon: const Icon(Icons.help_outline),
             onPressed: () => _showHelp(context),
           ),
@@ -51,10 +53,12 @@ class _TouchpadPageState extends State<TouchpadPage> {
             children: [
               StatusBanner(
                 connected: link.connected,
-                text: link.connected ? '已连接 ${link.deviceName}' : '未连接 Mac',
+                text: link.connected
+                    ? l.connectedTo(link.deviceName)
+                    : (link.recovering ? l.recovering : l.notConnectedMac),
                 sub: link.connected
-                    ? '单指移动 · 轻点左键 · 双指滚动 · 双指轻点右键 · 连点两下＝双击'
-                    : '请先在「设备」页开启配对模式，再于 Mac 蓝牙列表中选择 Tether',
+                    ? l.tpHintConnected
+                    : (link.recovering ? l.dvRecoveringHint : l.tpHintDisconnected),
               ),
               const SizedBox(height: 10),
               Expanded(
@@ -62,7 +66,7 @@ class _TouchpadPageState extends State<TouchpadPage> {
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: (e) {
                     if (!link.connected) {
-                      _warnIfOffline(context);
+                      _warnIfOffline(context, l.tpWarnNotConnected);
                       return;
                     }
                     engine.onDown(e);
@@ -100,18 +104,20 @@ class _TouchpadPageState extends State<TouchpadPage> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          link.connected ? '在这里滑动即可控制 Mac 指针' : '未连接',
+                          link.connected ? l.tpPadHintConnected : l.tpPadHintDisconnected,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: link.connected ? scheme.onSurface : scheme.onSurfaceVariant,
+                            color:
+                                link.connected ? scheme.onSurface : scheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           link.connected
-                              ? '轻点＝左键　双指轻点＝右键　双指滑动＝滚动'
-                              : '连接成功后此区域方可使用',
+                              ? l.tpPadLegendConnected
+                              : l.tpPadLegendDisconnected,
+                          textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
                         ),
                       ],
@@ -129,50 +135,49 @@ class _TouchpadPageState extends State<TouchpadPage> {
   }
 
   void _showHelp(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final rows = <(String, String)>[
+      (l.tpHelpMoveName, l.tpHelpMoveDesc),
+      (l.tpHelpTapName, l.tpHelpTapDesc),
+      (l.tpHelpTwoTapName, l.tpHelpTwoTapDesc),
+      (l.tpHelpScrollName, l.tpHelpScrollDesc),
+      (l.tpHelpDragName, l.tpHelpDragDesc),
+    ];
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      builder: (c) {
-        const rows = [
-          ('单指滑动', '移动 Mac 指针'),
-          ('单指轻点', '鼠标左键（点两下＝双击打开）'),
-          ('双指轻点', '鼠标右键'),
-          ('双指上下滑', '页面滚动'),
-          ('按住后滑动', '拖动窗口 / 选中文字'),
-        ];
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('手势说明',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 12),
-                for (final r in rows)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: Row(
-                      children: [
-                        SizedBox(
-                          width: 110,
-                          child: Text(r.$1,
-                              style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w600)),
-                        ),
-                        Expanded(
-                          child: Text(r.$2,
-                              style: const TextStyle(fontSize: 13, height: 1.4)),
-                        ),
-                      ],
-                    ),
+      builder: (c) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l.tpHelpTitle,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              for (final r in rows)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 130,
+                        child: Text(r.$1,
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w600)),
+                      ),
+                      Expanded(
+                        child: Text(r.$2,
+                            style: const TextStyle(fontSize: 13, height: 1.4)),
+                      ),
+                    ],
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -182,20 +187,22 @@ class _MediaBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final sender = context.read<KeySender>();
     final settings = context.watch<SettingsState>();
+    final scheme = Theme.of(context).colorScheme;
 
     Future<void> fire(MediaAction a) async {
       final ok = await sender.media(a);
       if (!context.mounted) return;
-      if (!ok) showToast(context, '发送失败：当前未连接 Mac', error: true);
+      if (!ok) showToast(context, l.sendFailedOffline, error: true);
     }
 
-    const items = [
-      (Icons.volume_down, '音量-', MediaAction.volDown),
-      (Icons.play_arrow, '播放/暂停', MediaAction.playPause),
-      (Icons.volume_up, '音量+', MediaAction.volUp),
-      (Icons.volume_off, '静音', MediaAction.mute),
+    final items = <(IconData, String, MediaAction)>[
+      (Icons.volume_down, l.mediaVolumeDown, MediaAction.volDown),
+      (Icons.play_arrow, l.mediaPlayPause, MediaAction.playPause),
+      (Icons.volume_up, l.mediaVolumeUp, MediaAction.volUp),
+      (Icons.volume_off, l.mediaMute, MediaAction.mute),
     ];
 
     return Column(
@@ -205,11 +212,8 @@ class _MediaBar extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
-              '媒体键当前为兼容模式：发送 F10/F11/F12/F14',
-              style: TextStyle(
-                fontSize: 10.5,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+              l.mediaFallbackNote,
+              style: TextStyle(fontSize: 10.5, color: scheme.onSurfaceVariant),
             ),
           ),
         Row(
@@ -233,7 +237,10 @@ class _MediaBar extends StatelessWidget {
                         children: [
                           Icon(it.$1, size: 20),
                           const SizedBox(height: 2),
-                          Text(it.$2, style: const TextStyle(fontSize: 10)),
+                          Text(it.$2,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 10)),
                         ],
                       ),
                     ),

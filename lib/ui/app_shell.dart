@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import 'pages/device_page.dart';
 import 'pages/keyboard_page.dart';
 import 'pages/settings_page.dart';
@@ -24,32 +25,34 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      // IndexedStack 保活四个页面，切走再切回来触摸板不会重建、引擎不会重启
+      // IndexedStack keeps all four pages alive so the touchpad engine and its
+      // state survive tab switches.
       body: IndexedStack(index: _index, children: _pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.touch_app_outlined),
-            selectedIcon: Icon(Icons.touch_app),
-            label: '触摸板',
+            icon: const Icon(Icons.touch_app_outlined),
+            selectedIcon: const Icon(Icons.touch_app),
+            label: l.navTouchpad,
           ),
           NavigationDestination(
-            icon: Icon(Icons.keyboard_outlined),
-            selectedIcon: Icon(Icons.keyboard),
-            label: '键盘',
+            icon: const Icon(Icons.keyboard_outlined),
+            selectedIcon: const Icon(Icons.keyboard),
+            label: l.navKeyboard,
           ),
           NavigationDestination(
-            icon: Icon(Icons.devices_outlined),
-            selectedIcon: Icon(Icons.devices),
-            label: '设备',
+            icon: const Icon(Icons.devices_outlined),
+            selectedIcon: const Icon(Icons.devices),
+            label: l.navDevice,
           ),
           NavigationDestination(
-            icon: Icon(Icons.tune_outlined),
-            selectedIcon: Icon(Icons.tune),
-            label: '设置',
+            icon: const Icon(Icons.tune_outlined),
+            selectedIcon: const Icon(Icons.tune),
+            label: l.navSettings,
           ),
         ],
       ),

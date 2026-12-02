@@ -14,9 +14,11 @@ import android.os.PowerManager
 import android.util.Log
 
 /**
- * 前台服务：只干两件事
- * 1) 让进程在锁屏 / 后台时不被冻结回收，HID 注册才活得下来；
- * 2) 连接期间持一把 PARTIAL_WAKE_LOCK，保证蓝牙上报能及时发出去。
+ * Foreground service. It has two responsibilities:
+ * 1) keep the process alive while the screen is locked, so the HID registration
+ *    held by the Bluetooth stack is not dropped;
+ * 2) hold a partial wake lock while connected, so input reports are delivered
+ *    even when the CPU would otherwise sleep.
  */
 class HidService : Service() {
 
@@ -27,6 +29,10 @@ class HidService : Service() {
 
         @Volatile
         var instance: HidService? = null
+
+        /** Notification language, synced from the Flutter layer. */
+        @Volatile
+        private var english = false
 
         fun start(ctx: Context) {
             val i = Intent(ctx, HidService::class.java)
@@ -47,12 +53,20 @@ class HidService : Service() {
             } catch (_: Exception) {
             }
         }
+
+        fun setLanguage(code: String) {
+            english = code == "en"
+            instance?.refreshNotification()
+        }
     }
 
     private lateinit var hid: HidController
     private lateinit var power: PowerManager
     private var wakeLock: PowerManager.WakeLock? = null
-    private var notiText = "等待 Mac 连接"
+
+    private var state: String = "waiting"
+    private var peer: String = ""
+    private var started = false
 
     override fun onCreate() {
         super.onCreate()
@@ -60,13 +74,46 @@ class HidService : Service() {
         power = getSystemService(Context.POWER_SERVICE) as PowerManager
         hid = HidCore.get(this)
         createChannel()
-        goForeground("HID 已就绪，等待 Mac 连接")
+        goForeground()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        goForeground(notiText)
-        // 被系统杀掉后自动重建：这是锁屏后还能自己活过来的关键
+        goForeground()
+        // Restarted by the system after being killed; this is what keeps the
+        // service (and the HID registration) alive across screen lock.
         return START_STICKY
+    }
+
+    private fun t(zh: String, en: String) = if (english) en else zh
+
+    private fun title(): String = t("Tether 正在运行", "Tether is running")
+
+    private fun body(): String = when (state) {
+        "connected" -> t("已连接 $peer", "Connected to $peer")
+        "reconnecting" -> t("连接已断开，正在自动恢复…", "Disconnected, reconnecting…")
+        "manual" -> t("已手动断开", "Manually disconnected")
+        else -> t("HID 已就绪，等待 Mac 连接", "HID ready, waiting for the Mac")
+    }
+
+    fun notifyConnected(name: String) {
+        state = "connected"
+        peer = name
+        refreshNotification()
+    }
+
+    fun notifyReconnecting() {
+        state = "reconnecting"
+        refreshNotification()
+    }
+
+    fun notifyManualDisconnect() {
+        state = "manual"
+        refreshNotification()
+    }
+
+    fun notifyWaiting() {
+        state = "waiting"
+        refreshNotification()
     }
 
     private fun createChannel() {
@@ -74,10 +121,10 @@ class HidService : Service() {
         if (nm.getNotificationChannel(CHANNEL_ID) == null) {
             val ch = NotificationChannel(
                 CHANNEL_ID,
-                "Tether 保持连接",
+                t("Tether 保持连接", "Tether connection"),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "保持蓝牙键鼠连接不中断"
+                description = t("维持蓝牙键鼠连接", "Keeps the Bluetooth keyboard and mouse connected")
                 setShowBadge(false)
                 enableVibration(false)
                 setSound(null, null)
@@ -86,7 +133,7 @@ class HidService : Service() {
         }
     }
 
-    private fun buildNotification(text: String): Notification {
+    private fun buildNotification(): Notification {
         val open = PendingIntent.getActivity(
             this,
             0,
@@ -94,42 +141,41 @@ class HidService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return Notification.Builder(this, CHANNEL_ID)
-            .setContentTitle("Tether 正在运行")
-            .setContentText(text)
+            .setContentTitle(title())
+            .setContentText(body())
             .setSmallIcon(R.drawable.ic_stat_tether)
             .setContentIntent(open)
             .setOngoing(true)
             .build()
     }
 
-    private fun goForeground(text: String) {
-        notiText = text
-        val n = buildNotification(text)
+    private fun goForeground() {
+        val n = buildNotification()
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTI_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         } else {
             startForeground(NOTI_ID, n)
         }
+        started = true
     }
 
-    fun updateNotification(text: String) {
-        if (text == notiText) return
-        notiText = text
+    fun refreshNotification() {
+        if (!started) return
         try {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.notify(NOTI_ID, buildNotification(text))
+            nm.notify(NOTI_ID, buildNotification())
         } catch (_: Exception) {
         }
     }
 
-    /** 连接期间持有，断开或用户关掉"锁屏保持"时释放 */
+    /** Held while connected; released on disconnect or when the user disables it. */
     fun setKeepAlive(on: Boolean) {
         if (on) {
             if (wakeLock?.isHeld == true) return
             val wl = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Tether::hid")
             wl.setReferenceCounted(false)
             try {
-                wl.acquire(12 * 60 * 60 * 1000L) // 12 小时上限，避免异常情况下永久占用
+                wl.acquire(12 * 60 * 60 * 1000L) // 12 h ceiling guards against leaks
             } catch (e: Exception) {
                 Log.w(TAG, "acquire wakelock", e)
             }

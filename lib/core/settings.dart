@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 灵敏度的映射规则：滑杆上线性拖动，实际倍率按指数增长。
@@ -32,6 +33,9 @@ class SettingsState extends ChangeNotifier {
   bool unicodeHexMode = false;
   bool mediaFallback = false;
 
+  /// 'system' | 'zh' | 'en'
+  String language = 'system';
+
   Future<void> load() async {
     sensitivity =
         (_p.getDouble('sensV2') ?? _p.getDouble('sens') ?? 1.6).clamp(kGainMin, kGainMax);
@@ -46,6 +50,7 @@ class SettingsState extends ChangeNotifier {
     lockKeepAlive = _p.getBool('lockKeep') ?? true;
     unicodeHexMode = _p.getBool('unihex') ?? false;
     mediaFallback = _p.getBool('mediaFb') ?? false;
+    language = _p.getString('lang') ?? 'system';
     notifyListeners();
   }
 
@@ -68,6 +73,7 @@ class SettingsState extends ChangeNotifier {
     _p.setBool('lockKeep', lockKeepAlive);
     _p.setBool('unihex', unicodeHexMode);
     _p.setBool('mediaFb', mediaFallback);
+    _p.setString('lang', language);
   }
 
   void setSensitivity(double v) => _commit(() => sensitivity = v.clamp(kGainMin, kGainMax));
@@ -82,6 +88,7 @@ class SettingsState extends ChangeNotifier {
   void setLockKeepAlive(bool v) => _commit(() => lockKeepAlive = v);
   void setUnicodeHexMode(bool v) => _commit(() => unicodeHexMode = v);
   void setMediaFallback(bool v) => _commit(() => mediaFallback = v);
+  void setLanguage(String v) => _commit(() => language = v);
 
   void resetPointers() => _commit(() {
         swapXY = false;
@@ -104,27 +111,11 @@ class SettingsState extends ChangeNotifier {
   static double tToGain(double t) =>
       kGainMin * math.pow(kGainMax / kGainMin, t.clamp(0.0, 1.0));
 
-  String get gainLabel {
-    final g = sensitivity;
-    if (g < 0.8) return '精细：适合小屏逐像素点选';
-    if (g < 1.8) return '标准：接近 Mac 触控板';
-    if (g < 3.5) return '快：日常大屏常用';
-    if (g < 5.5) return '很快：27 寸 / 多屏';
-    return '极快：4K 大屏';
-  }
 
-  String get accelLabel {
-    if (accel <= 0.05) return '关闭：慢移快移同一速度，最可控';
-    if (accel < 0.7) return '轻：慢移精细，快扫略加速';
-    if (accel < 1.4) return '标准：类似 macOS 触控板';
-    return '强：轻扫即跨越半个屏幕';
-  }
-
-  String get axisSummary {
-    final parts = <String>[];
-    if (swapXY) parts.add('X/Y 已交换');
-    if (invertX) parts.add('X 已反转');
-    if (invertY) parts.add('Y 已反转');
-    return parts.isEmpty ? '默认方向' : parts.join(' · ');
-  }
+  /// 语言偏好：null 表示跟随系统
+  Locale? get localeOverride => switch (language) {
+        'zh' => const Locale('zh', 'CN'),
+        'en' => const Locale('en', 'US'),
+        _ => null,
+      };
 }

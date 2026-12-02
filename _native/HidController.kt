@@ -226,7 +226,7 @@ class HidController(
                 connectedAt = System.currentTimeMillis()
                 onRecovered()
                 applyKeepAlive(true)
-                HidService.instance?.updateNotification("已连接 ${safeName(device)}")
+                HidService.instance?.notifyConnected(safeName(device))
                 emit(
                     "connection",
                     mapOf(
@@ -239,7 +239,7 @@ class HidController(
                 host = null
                 connectedAt = 0
                 applyKeepAlive(false)
-                HidService.instance?.updateNotification("连接已断开，正在自动恢复…")
+                HidService.instance?.notifyReconnecting()
                 emit("connection", mapOf("connected" to false))
                 // 锁屏/休眠掉的线：注册保持不动，只退避重试，让 Mac 能再次连上
                 scheduleRecovery("主机断开")
@@ -308,7 +308,7 @@ class HidController(
         connectedAt = 0
         registered = false
         applyKeepAlive(false)
-        HidService.instance?.updateNotification("已手动断开")
+        HidService.instance?.notifyManualDisconnect()
         try {
             hid?.unregisterApp()
         } catch (e: Exception) {

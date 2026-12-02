@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_log.dart';
+import '../../l10n/app_localizations.dart';
 import 'common.dart';
 
-/// 可视化本地日志：最近 100 条，可滚动、可复制。
-/// 复制出来的文本是纯文本，直接粘给开发者就能定位问题。
+/// Bounded activity log: the last 100 entries, scrollable and copyable.
+/// The copied text is plain text, so it can be submitted as-is for analysis.
 class LogPanel extends StatelessWidget {
   const LogPanel({super.key, this.height = 260});
 
@@ -24,6 +25,7 @@ class LogPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final store = context.watch<LogStore>();
     final scheme = Theme.of(context).colorScheme;
     final lines = store.lines;
@@ -33,32 +35,32 @@ class LogPanel extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text('运行日志',
+            Text(l.logTitle,
                 style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
                     color: scheme.onSurface)),
             const SizedBox(width: 8),
-            Text('${lines.length}/100',
+            Text('${lines.length}/${LogStore.maxLines}',
                 style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant)),
             const Spacer(),
             IconButton(
-              tooltip: '复制全部日志',
+              tooltip: l.logCopyAll,
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.copy_all_outlined, size: 18),
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: store.dump()));
-                if (context.mounted) showToast(context, '日志已复制，可直接粘贴提交');
+                if (context.mounted) showToast(context, l.logCopied);
               },
             ),
             IconButton(
-              tooltip: '刷新',
+              tooltip: l.refresh,
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.refresh, size: 18),
               onPressed: () => store.refresh(),
             ),
             IconButton(
-              tooltip: '清空',
+              tooltip: l.clear,
               visualDensity: VisualDensity.compact,
               icon: const Icon(Icons.delete_outline, size: 18),
               onPressed: () => store.clear(),
@@ -77,23 +79,22 @@ class LogPanel extends StatelessWidget {
           ),
           child: lines.isEmpty
               ? Center(
-                  child: Text('暂无日志',
+                  child: Text(l.logEmpty,
                       style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
                 )
               : ListView.builder(
-                  reverse: false,
                   itemCount: lines.length,
                   itemBuilder: (c, i) {
-                    final l = lines[i];
+                    final line = lines[i];
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 3),
                       child: Text(
-                        l.text,
+                        line.text,
                         style: TextStyle(
                           fontSize: 10.5,
                           height: 1.35,
                           fontFamily: 'monospace',
-                          color: _color(l.kind, scheme),
+                          color: _color(line.kind, scheme),
                         ),
                       ),
                     );

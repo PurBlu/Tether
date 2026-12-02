@@ -63,7 +63,7 @@ class PointerEngine {
     _running = true;
     _timer = Timer.periodic(const Duration(milliseconds: tickMs), (_) => _flush());
     log.add(LogKind.sys,
-        '指针引擎启动 (${tickMs}ms 节流, 倍率 ${settings.sensitivity.toStringAsFixed(2)}x, 加速 ${settings.accel.toStringAsFixed(1)})');
+        'engine start (${tickMs}ms tick, gain ${settings.sensitivity.toStringAsFixed(2)}x, accel ${settings.accel.toStringAsFixed(1)})');
   }
 
   void stop() {
@@ -71,7 +71,7 @@ class PointerEngine {
     _timer?.cancel();
     _timer = null;
     _resetAll();
-    log.add(LogKind.sys, '指针引擎停止');
+    log.add(LogKind.sys, 'engine stop');
   }
 
   void _resetAll() {
@@ -155,7 +155,7 @@ class PointerEngine {
     if (dt < tapMaxMs && _travel < tapMaxTravel) {
       _click(_maxPts >= 2 ? 2 : 1);
     } else if (dt < tapMaxMs) {
-      log.add(LogKind.ptr, 'PTR 拖动结束 (${_travel.toStringAsFixed(0)}px)，不触发点击');
+      log.add(LogKind.ptr, 'PTR drag end (${_travel.toStringAsFixed(0)}px), no click');
     }
     _maxPts = 0;
     // 抬指清零：杜绝松手后残余子像素继续推动指针（"幽灵滑行"）
@@ -182,7 +182,7 @@ class PointerEngine {
     final mask = button == 2 ? 0x02 : 0x01;
     _buttons |= mask;
     _sendNow();
-    log.add(LogKind.send, 'SEND click ${button == 2 ? "右键" : "左键"} 按下');
+    log.add(LogKind.send, 'SEND click ${button == 2 ? "right" : "left"} down');
     Timer(const Duration(milliseconds: 32), () {
       _buttons &= ~mask;
       _sendNow();

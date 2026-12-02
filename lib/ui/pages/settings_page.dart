@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/hid_channel.dart';
 import '../../core/settings.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/link_state.dart';
 import '../widgets/common.dart';
 import 'calibration_page.dart';
@@ -10,50 +11,73 @@ import 'calibration_page.dart';
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  String _gainLabel(AppLocalizations l, double g) {
+    if (g < 0.8) return l.stGainLevel1;
+    if (g < 1.8) return l.stGainLevel2;
+    if (g < 3.5) return l.stGainLevel3;
+    if (g < 5.5) return l.stGainLevel4;
+    return l.stGainLevel5;
+  }
+
+  String _accelLabel(AppLocalizations l, double a) {
+    if (a <= 0.05) return l.stAccelLevel1;
+    if (a < 0.7) return l.stAccelLevel2;
+    if (a < 1.4) return l.stAccelLevel3;
+    return l.stAccelLevel4;
+  }
+
+  String _axisSummary(AppLocalizations l, SettingsState s) {
+    final parts = <String>[];
+    if (s.swapXY) parts.add(l.stAxisSwap);
+    if (s.invertX) parts.add(l.stAxisInvX);
+    if (s.invertY) parts.add(l.stAxisInvY);
+    return parts.isEmpty ? l.stAxisDefault : parts.join(' · ');
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final s = context.watch<SettingsState>();
     final link = context.watch<LinkState>();
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
+      appBar: AppBar(title: Text(l.stTitle)),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
             SectionCard(
-              title: '指针',
-              subtitle: '调整指针与滚动的响应速度',
+              title: l.stPointerSection,
+              subtitle: l.stPointerSub,
               children: [
                 _ExpSlider(
-                  label: '指针速度',
+                  label: l.stSpeed,
                   t: s.gainSliderT,
                   valueText: '${s.sensitivity.toStringAsFixed(2)}×',
-                  hint: '${s.gainLabel}\n'
-                      '滑杆按指数增长：左侧调节精细，右侧最高可至 8 倍。'
-                      '27 寸显示器通常落在 2.5× 至 4× 区间；若 3× 仍偏慢，请继续向右调节。',
+                  hint: '${_gainLabel(l, s.sensitivity)}\n'
+                      '${l.stSpeedHint1}${l.stSpeedHint2}',
                   onT: (t) => s.setSensitivity(SettingsState.tToGain(t)),
                 ),
                 _ExpSlider(
-                  label: '指针加速',
+                  label: l.stAccel,
                   t: (s.accel / 2.0).clamp(0.0, 1.0),
                   valueText: s.accel.toStringAsFixed(1),
-                  hint: s.accelLabel,
+                  hint: _accelLabel(l, s.accel),
                   onT: (t) => s.setAccel(t * 2.0),
                 ),
                 _Slider(
-                  label: '滚动速度',
+                  label: l.stScrollSpeed,
                   value: s.scrollSpeed,
                   min: 0.3,
                   max: 3.0,
                   onChanged: s.setScrollSpeed,
-                  hint: '双指上下滑动时的滚动幅度',
+                  hint: l.stScrollHint,
                 ),
                 LabeledSwitch(
-                  title: '反转滚动方向',
-                  subtitle: '当滚动方向与手指移动方向相反时启用',
+                  title: l.stInvertScroll,
+                  subtitle: l.stInvertScrollSub,
                   value: s.invertScroll,
                   onChanged: s.setInvertScroll,
                 ),
@@ -62,8 +86,8 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 12),
 
             SectionCard(
-              title: '方向校准',
-              subtitle: s.axisSummary,
+              title: l.stCalibSection,
+              subtitle: _axisSummary(l, s),
               trailing: link.connected
                   ? Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -71,7 +95,7 @@ class SettingsPage extends StatelessWidget {
                         color: scheme.primary.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: Text('已连接',
+                      child: Text(l.stConnectedChip,
                           style: TextStyle(fontSize: 10.5, color: scheme.primary)),
                     )
                   : null,
@@ -82,7 +106,7 @@ class SettingsPage extends StatelessWidget {
                   height: 52,
                   child: FilledButton.icon(
                     icon: const Icon(Icons.control_camera, size: 20),
-                    label: const Text('一键指针校准向导'),
+                    label: Text(l.stCalibButton),
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute<void>(builder: (_) => const CalibrationPage()),
                     ),
@@ -90,25 +114,26 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '如不确定如何设置，可使用校准向导：依次确认四个方向，系统会自动修正下方开关。',
-                  style: TextStyle(fontSize: 11, height: 1.4, color: scheme.onSurfaceVariant),
+                  l.stCalibHint,
+                  style:
+                      TextStyle(fontSize: 11, height: 1.4, color: scheme.onSurfaceVariant),
                 ),
                 const Divider(height: 22),
                 LabeledSwitch(
-                  title: '交换 X / Y 轴',
-                  subtitle: '当上下移动表现为左右移动时启用',
+                  title: l.stSwapXY,
+                  subtitle: l.stSwapXYSub,
                   value: s.swapXY,
                   onChanged: s.setSwapXY,
                 ),
                 LabeledSwitch(
-                  title: '反转 X 轴',
-                  subtitle: '当左右方向相反时启用',
+                  title: l.stInvertX,
+                  subtitle: l.stInvertXSub,
                   value: s.invertX,
                   onChanged: s.setInvertX,
                 ),
                 LabeledSwitch(
-                  title: '反转 Y 轴',
-                  subtitle: '当上下方向相反时启用',
+                  title: l.stInvertY,
+                  subtitle: l.stInvertYSub,
                   value: s.invertY,
                   onChanged: s.setInvertY,
                 ),
@@ -117,9 +142,9 @@ class SettingsPage extends StatelessWidget {
                   child: TextButton(
                     onPressed: () {
                       s.resetPointers();
-                      showToast(context, '已恢复默认方向与灵敏度');
+                      showToast(context, l.stResetDone);
                     },
-                    child: const Text('恢复默认'),
+                    child: Text(l.stReset),
                   ),
                 ),
               ],
@@ -127,17 +152,17 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 12),
 
             SectionCard(
-              title: '输入',
+              title: l.stInputSection,
               children: [
                 LabeledSwitch(
-                  title: 'Unicode Hex 模式（输入中文用）',
-                  subtitle: '需先在 Mac 中添加「Unicode 十六进制输入」输入法并切换至该输入法',
+                  title: l.stUnicode,
+                  subtitle: l.stUnicodeSub,
                   value: s.unicodeHexMode,
                   onChanged: s.setUnicodeHexMode,
                 ),
                 LabeledSwitch(
-                  title: '媒体键改用 F 键（兼容模式）',
-                  subtitle: '媒体键无响应时启用，改为发送 F10/F11/F12/F14',
+                  title: l.stMediaFallback,
+                  subtitle: l.stMediaFallbackSub,
                   value: s.mediaFallback,
                   onChanged: s.setMediaFallback,
                 ),
@@ -146,34 +171,35 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 12),
 
             SectionCard(
-              title: '系统',
+              title: l.stSystemSection,
               children: [
                 LabeledSwitch(
-                  title: '锁屏后保持连接',
-                  subtitle: '通过前台服务与唤醒锁维持连接，锁屏或 Mac 休眠后可自动恢复，无需重新配对'
-                      '（会略微增加耗电，建议开启）',
+                  title: l.stLockKeep,
+                  subtitle: '${l.stLockKeepSub}${l.stLockKeepSubEnd}',
                   value: s.lockKeepAlive,
                   onChanged: (v) {
                     s.setLockKeepAlive(v);
                     context.read<HidChannel>().setKeepAlive(v);
-                    showToast(context, v ? '已开启：锁屏后连接会尽量保持' : '已关闭：锁屏后可能断连');
+                    showToast(context, v ? l.stLockKeepOn : l.stLockKeepOff);
                   },
                 ),
                 LabeledSwitch(
-                  title: '保持屏幕常亮',
-                  subtitle: '使用期间保持屏幕常亮',
+                  title: l.stKeepAwake,
+                  subtitle: l.stKeepAwakeSub,
                   value: s.wakeLock,
                   onChanged: s.setWakeLock,
                 ),
                 LabeledSwitch(
-                  title: '启动时自动重连',
-                  subtitle: '仅在应用冷启动时尝试一次；主动断开的连接不会被自动恢复',
+                  title: l.stAutoReconnect,
+                  subtitle: l.stAutoReconnectSub,
                   value: s.autoReconnect,
                   onChanged: (v) {
                     s.setAutoReconnect(v);
-                    showToast(context, v ? '下次启动会尝试自动重连' : '已关闭自动重连');
+                    showToast(context, v ? l.stAutoReconnectOn : l.stAutoReconnectOff);
                   },
                 ),
+                const Divider(height: 22),
+                _LanguagePicker(),
               ],
             ),
             const SizedBox(height: 12),
@@ -184,15 +210,14 @@ class SettingsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('关于 Tether',
+                    Text(l.stAboutTitle,
                         style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
                             color: scheme.onSurface)),
                     const SizedBox(height: 6),
                     Text(
-                      'v1.0.0 · 通过蓝牙 HID 让 Android 手机变成 Mac 的键鼠。\n'
-                      '不联网、不上传任何数据，日志只存在手机本地。',
+                      'v1.1.0 · ${l.stAboutBody}',
                       style: TextStyle(
                           fontSize: 11.5, height: 1.5, color: scheme.onSurfaceVariant),
                     ),
@@ -207,7 +232,48 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
-/// 指数映射滑杆：t 走 0~1 线性，实际值 = f(t) 由调用方决定
+class _LanguagePicker extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final s = context.watch<SettingsState>();
+    final scheme = Theme.of(context).colorScheme;
+    final items = <(String, String)>[
+      ('system', l.stLangSystem),
+      ('zh', l.stLangZh),
+      ('en', l.stLangEn),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.stLanguage,
+              style: TextStyle(fontSize: 13.5, color: scheme.onSurface)),
+          const SizedBox(height: 2),
+          Text(l.stLanguageSub,
+              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final it in items)
+                ChoiceChip(
+                  label: Text(it.$2),
+                  selected: s.language == it.$1,
+                  onSelected: (_) => s.setLanguage(it.$1),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Exponential slider: [t] travels 0–1 linearly, the mapped value is defined by
+/// the caller.
 class _ExpSlider extends StatelessWidget {
   const _ExpSlider({
     required this.label,
@@ -253,14 +319,10 @@ class _ExpSlider extends StatelessWidget {
               ),
             ],
           ),
-          Slider(
-            value: t.clamp(0.0, 1.0),
-            min: 0,
-            max: 1,
-            onChanged: onT,
-          ),
+          Slider(value: t.clamp(0.0, 1.0), min: 0, max: 1, onChanged: onT),
           Text(hint,
-              style: TextStyle(fontSize: 10.5, height: 1.45, color: scheme.onSurfaceVariant)),
+              style:
+                  TextStyle(fontSize: 10.5, height: 1.45, color: scheme.onSurfaceVariant)),
         ],
       ),
     );
@@ -312,7 +374,8 @@ class _Slider extends StatelessWidget {
             onChanged: onChanged,
           ),
           Text(hint,
-              style: TextStyle(fontSize: 10.5, height: 1.4, color: scheme.onSurfaceVariant)),
+              style:
+                  TextStyle(fontSize: 10.5, height: 1.4, color: scheme.onSurfaceVariant)),
         ],
       ),
     );

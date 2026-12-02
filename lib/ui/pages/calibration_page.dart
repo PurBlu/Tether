@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/pointer_engine.dart';
 import '../../core/settings.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/link_state.dart';
 import '../widgets/common.dart';
 
@@ -12,11 +13,11 @@ enum _Dir { right, left, up, down }
 
 const _steps = [_Dir.right, _Dir.left, _Dir.up, _Dir.down];
 
-String _label(_Dir d) => switch (d) {
-      _Dir.right => '向右',
-      _Dir.left => '向左',
-      _Dir.up => '向上',
-      _Dir.down => '向下',
+String _dirLabel(AppLocalizations l, _Dir d) => switch (d) {
+      _Dir.right => l.dirRight,
+      _Dir.left => l.dirLeft,
+      _Dir.up => l.dirUp,
+      _Dir.down => l.dirDown,
     };
 
 IconData _icon(_Dir d) => switch (d) {
@@ -26,7 +27,8 @@ IconData _icon(_Dir d) => switch (d) {
       _Dir.down => Icons.arrow_downward,
     };
 
-/// 一键指针校准向导：只问"看到指针往哪走了"这一件事，方向不对自动改开关。
+/// Guided calibration: the only question asked is which way the pointer moved.
+/// Mismatches are corrected automatically and then re-tested.
 class CalibrationPage extends StatefulWidget {
   const CalibrationPage({super.key});
 
@@ -41,39 +43,40 @@ class _CalibrationPageState extends State<CalibrationPage> {
   bool _asking = false;
   bool _manual = false;
   bool _finished = false;
-  final List<_Dir> _fixed = [];
 
   _Dir get _current => _steps[_index];
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final link = context.watch<LinkState>();
     final settings = context.watch<SettingsState>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('指针校准向导')),
+      appBar: AppBar(title: Text(l.calTitle)),
       body: SafeArea(
         top: false,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
           children: [
             if (!link.connected)
-              _notConnected(context)
+              _notConnected(context, l)
             else if (_finished)
-              _doneView(context)
+              _doneView(context, l)
             else ...[
               Row(
                 children: [
-                  Text('第 ${_index + 1} / 4 步',
+                  Text(l.calStep(_index + 1),
                       style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600,
                           color: scheme.primary)),
                   const Spacer(),
                   if (_attempt > 0)
-                    Text('已自动修正 $_attempt 次',
-                        style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+                    Text(l.calFixedTimes(_attempt),
+                        style: TextStyle(
+                            fontSize: 11, color: scheme.onSurfaceVariant)),
                 ],
               ),
               const SizedBox(height: 8),
@@ -96,16 +99,15 @@ class _CalibrationPageState extends State<CalibrationPage> {
                       const SizedBox(height: 12),
                       Text(
                         _testing
-                            ? '正在把指针往「${_label(_current)}」推…'
-                            : '请观察 Mac 屏幕上的指针',
+                            ? l.calMoving(_dirLabel(l, _current))
+                            : l.calWatch,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        _asking
-                            ? '刚才那一下，指针实际往哪个方向走了？'
-                            : '点击下方按钮后，应用将固定移动 40 像素，请观察后再作答。',
+                        _asking ? l.calQuestion : l.calHowTo,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 12, height: 1.5, color: scheme.onSurfaceVariant),
@@ -118,7 +120,7 @@ class _CalibrationPageState extends State<CalibrationPage> {
                           child: FilledButton.icon(
                             onPressed: _testing ? null : _startTest,
                             icon: Icon(_icon(_current), size: 22),
-                            label: Text('测试${_label(_current)}',
+                            label: Text(l.calTest(_dirLabel(l, _current)),
                                 style: const TextStyle(fontSize: 16)),
                           ),
                         ),
@@ -129,9 +131,11 @@ class _CalibrationPageState extends State<CalibrationPage> {
 
               if (_asking) ...[
                 const SizedBox(height: 14),
-                Text('指针实际往哪走了？',
+                Text(l.calWhereNow,
                     style: TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w600, color: scheme.onSurface)),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -139,20 +143,20 @@ class _CalibrationPageState extends State<CalibrationPage> {
                   children: [
                     for (final d in _Dir.values)
                       SizedBox(
-                        width: (MediaQuery.of(context).size.width - 32 - 8) / 2,
+                        width: (MediaQuery.of(context).size.width - 40) / 2,
                         height: 50,
                         child: OutlinedButton.icon(
                           icon: Icon(_icon(d), size: 18),
-                          label: Text(_label(d)),
+                          label: Text(_dirLabel(l, d)),
                           onPressed: () => _answer(d),
                         ),
                       ),
                     SizedBox(
-                      width: MediaQuery.of(context).size.width - 32,
+                      width: MediaQuery.of(context).size.width - 40,
                       height: 48,
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.block, size: 18),
-                        label: const Text('完全没动'),
+                        label: Text(l.calNoMovement),
                         onPressed: () => _answer(null),
                       ),
                     ),
@@ -168,24 +172,25 @@ class _CalibrationPageState extends State<CalibrationPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('自动修正未生效，请手动调整下列选项',
-                            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                        Text(l.calManualTitle,
+                            style: const TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 6),
                         LabeledSwitch(
-                          title: '交换 X / Y 轴',
-                          subtitle: '上下移动变成了左右移动',
+                          title: l.stSwapXY,
+                          subtitle: l.calSwapSub,
                           value: settings.swapXY,
                           onChanged: settings.setSwapXY,
                         ),
                         LabeledSwitch(
-                          title: '反转 X 轴',
-                          subtitle: '左右相反',
+                          title: l.stInvertX,
+                          subtitle: l.calInvXSub,
                           value: settings.invertX,
                           onChanged: settings.setInvertX,
                         ),
                         LabeledSwitch(
-                          title: '反转 Y 轴',
-                          subtitle: '上下相反',
+                          title: l.stInvertY,
+                          subtitle: l.calInvYSub,
                           value: settings.invertY,
                           onChanged: settings.setInvertY,
                         ),
@@ -201,13 +206,10 @@ class _CalibrationPageState extends State<CalibrationPage> {
                                 _attempt = 0;
                               });
                             },
-                            child: const Text('改好了，再测一次'),
+                            child: Text(l.calRetest),
                           ),
                         ),
-                        TextButton(
-                          onPressed: _next,
-                          child: const Text('跳过这一步'),
-                        ),
+                        TextButton(onPressed: _next, child: Text(l.calSkip)),
                       ],
                     ),
                   ),
@@ -220,7 +222,7 @@ class _CalibrationPageState extends State<CalibrationPage> {
     );
   }
 
-  Widget _notConnected(BuildContext context) {
+  Widget _notConnected(BuildContext context, AppLocalizations l) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -228,10 +230,10 @@ class _CalibrationPageState extends State<CalibrationPage> {
           children: [
             const Icon(Icons.link_off, size: 40),
             const SizedBox(height: 12),
-            const Text('校准需要先把手机连上 Mac',
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+            Text(l.calNeedConnection,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
-            Text('校准依赖真实的指针反馈判断方向，请先在「设备」页完成配对。',
+            Text(l.calNeedConnectionBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 12,
@@ -243,7 +245,7 @@ class _CalibrationPageState extends State<CalibrationPage> {
               height: 46,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('返回'),
+                child: Text(l.back),
               ),
             ),
           ],
@@ -252,7 +254,7 @@ class _CalibrationPageState extends State<CalibrationPage> {
     );
   }
 
-  Widget _doneView(BuildContext context) {
+  Widget _doneView(BuildContext context, AppLocalizations l) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       child: Padding(
@@ -261,10 +263,10 @@ class _CalibrationPageState extends State<CalibrationPage> {
           children: [
             Icon(Icons.check_circle, size: 48, color: scheme.primary),
             const SizedBox(height: 12),
-            const Text('校准完成，已保存',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(l.calDoneTitle,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
             const SizedBox(height: 8),
-            Text('四个方向已全部匹配。更换手机或重装应用后可再次校准。',
+            Text(l.calDoneBody,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 12, height: 1.5, color: scheme.onSurfaceVariant)),
@@ -274,7 +276,7 @@ class _CalibrationPageState extends State<CalibrationPage> {
               height: 50,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('完成'),
+                child: Text(l.calFinish),
               ),
             ),
             TextButton(
@@ -284,9 +286,8 @@ class _CalibrationPageState extends State<CalibrationPage> {
                 _asking = false;
                 _manual = false;
                 _finished = false;
-                _fixed.clear();
               }),
-              child: const Text('再校准一次'),
+              child: Text(l.calAgain),
             ),
           ],
         ),
@@ -317,9 +318,9 @@ class _CalibrationPageState extends State<CalibrationPage> {
   }
 
   void _answer(_Dir? actual) {
+    final l = AppLocalizations.of(context);
     if (actual == null) {
-      showToast(context,
-          '指针未移动：请先确认「设备」页显示已连接；若已连接仍无响应，请复制调试日志以便分析', error: true);
+      showToast(context, l.calNoMovementToast, error: true);
       setState(() {
         _asking = false;
         _manual = true;
@@ -328,48 +329,45 @@ class _CalibrationPageState extends State<CalibrationPage> {
     }
 
     if (actual == _current) {
-      _fixed.add(actual);
-      showToast(context, '「${_label(_current)}」方向正确');
+      showToast(context, l.calCorrectToast(_dirLabel(l, _current)));
       _next();
       return;
     }
 
     if (_attempt >= 2) {
       setState(() => _manual = true);
-      showToast(context, '自动修正两次仍未生效，请手动调整下方开关', error: true);
+      showToast(context, l.calManualFallbackToast, error: true);
       return;
     }
 
-    final note = _autoFix(_current, actual);
+    final note = _autoFix(_current, actual, l);
     _attempt++;
     setState(() {
       _asking = false;
       _manual = false;
     });
     showToast(context, note);
-    // 改完立刻用同样的位移复测，让用户亲眼看到"改对了"
+    // Re-run the identical movement so the correction is visible immediately.
     Future.delayed(const Duration(milliseconds: 900), () {
       if (mounted) _startTest();
     });
   }
 
-  String _autoFix(_Dir expected, _Dir actual) {
+  String _autoFix(_Dir expected, _Dir actual, AppLocalizations l) {
     final s = context.read<SettingsState>();
     final expectedHorizontal = expected == _Dir.right || expected == _Dir.left;
     final actualHorizontal = actual == _Dir.right || actual == _Dir.left;
 
     if (expectedHorizontal == actualHorizontal) {
-      // 同一条轴上但方向反了 → 反转该轴
       if (expectedHorizontal) {
         s.setInvertX(!s.invertX);
-        return '检测到左右反向，已为您自动勾选【反转 X 轴】';
+        return l.calFixInvX;
       }
       s.setInvertY(!s.invertY);
-      return '检测到上下反向，已为您自动勾选【反转 Y 轴】';
+      return l.calFixInvY;
     }
-    // 变成垂直方向 → 轴序错乱
     s.setSwapXY(!s.swapXY);
-    return '检测到轴序错乱，已为您自动勾选【交换 X/Y 轴】';
+    return l.calFixSwap;
   }
 
   void _next() {

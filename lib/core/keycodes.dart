@@ -1,10 +1,12 @@
-/// HID 修饰键位（对应描述符里的 8 个 bit）
+import '../l10n/app_localizations.dart';
+
+/// HID modifier bits (the 8 bits of the keyboard modifier byte).
 const int modCtrl = 0x01;
 const int modShift = 0x02;
 const int modOpt = 0x04;
 const int modCmd = 0x08;
 
-/// 常用键码
+/// Frequently used HID key codes.
 class K {
   static const enter = 0x28;
   static const esc = 0x29;
@@ -31,7 +33,7 @@ class K {
   static int digit(int d) => 0x1E + (d == 0 ? 9 : d - 1);
 }
 
-/// Consumer Control usage
+/// Consumer Control usages.
 class Consumer {
   static const volUp = 0x00E9;
   static const volDown = 0x00EA;
@@ -39,40 +41,67 @@ class Consumer {
   static const playPause = 0x00CD;
 }
 
+/// A shortcut button: a stable [id] for localization, a language-neutral key
+/// combination label, and the HID payload to send.
 class MacKey {
-  const MacKey(this.label, this.sub, this.mods, this.keys);
-  final String label;
+  const MacKey(this.id, this.sub, this.mods, this.keys);
+  final String id;
   final String sub;
   final int mods;
   final List<int> keys;
 }
 
-/// 键盘页网格：21 个 Mac 高频快捷键
+/// 21 frequently used macOS shortcuts.
 const List<MacKey> kShortcuts = [
-  MacKey('复制', '⌘C', modCmd, [0x06]),
-  MacKey('粘贴', '⌘V', modCmd, [0x19]),
-  MacKey('剪切', '⌘X', modCmd, [0x1B]),
-  MacKey('全选', '⌘A', modCmd, [0x04]),
-  MacKey('撤销', '⌘Z', modCmd, [0x1D]),
-  MacKey('重做', '⇧⌘Z', modCmd | modShift, [0x1D]),
-  MacKey('保存', '⌘S', modCmd, [0x16]),
-  MacKey('查找', '⌘F', modCmd, [0x09]),
-  MacKey('关闭窗口', '⌘W', modCmd, [0x1A]),
-  MacKey('退出 App', '⌘Q', modCmd, [0x14]),
-  MacKey('隐藏窗口', '⌘H', modCmd, [0x0B]),
-  MacKey('切换 App', '⌘Tab', modCmd, [K.tab]),
-  MacKey('切换窗口', '⌘`', modCmd, [0x35]),
-  MacKey('聚焦搜索', '⌘Space', modCmd, [K.space]),
-  MacKey('切换输入法', '⌃Space', modCtrl, [K.space]),
-  MacKey('锁屏', '⌃⌘Q', modCtrl | modCmd, [0x14]),
-  MacKey('强制退出', '⌥⌘Esc', modOpt | modCmd, [K.esc]),
-  MacKey('截全屏', '⇧⌘3', modCmd | modShift, [0x20]),
-  MacKey('截图选区', '⇧⌘4', modCmd | modShift, [0x21]),
-  MacKey('行首', '⌘←', modCmd, [K.left]),
-  MacKey('行尾', '⌘→', modCmd, [K.right]),
+  MacKey('copy', '⌘C', modCmd, [0x06]),
+  MacKey('paste', '⌘V', modCmd, [0x19]),
+  MacKey('cut', '⌘X', modCmd, [0x1B]),
+  MacKey('selectAll', '⌘A', modCmd, [0x04]),
+  MacKey('undo', '⌘Z', modCmd, [0x1D]),
+  MacKey('redo', '⇧⌘Z', modCmd | modShift, [0x1D]),
+  MacKey('save', '⌘S', modCmd, [0x16]),
+  MacKey('find', '⌘F', modCmd, [0x09]),
+  MacKey('closeWindow', '⌘W', modCmd, [0x1A]),
+  MacKey('quit', '⌘Q', modCmd, [0x14]),
+  MacKey('hide', '⌘H', modCmd, [0x0B]),
+  MacKey('appSwitcher', '⌘Tab', modCmd, [K.tab]),
+  MacKey('windowSwitcher', '⌘`', modCmd, [0x35]),
+  MacKey('spotlight', '⌘Space', modCmd, [K.space]),
+  MacKey('inputSource', '⌃Space', modCtrl, [K.space]),
+  MacKey('lockScreen', '⌃⌘Q', modCtrl | modCmd, [0x14]),
+  MacKey('forceQuit', '⌥⌘Esc', modOpt | modCmd, [K.esc]),
+  MacKey('screenshotFull', '⇧⌘3', modCmd | modShift, [0x20]),
+  MacKey('screenshotArea', '⇧⌘4', modCmd | modShift, [0x21]),
+  MacKey('lineStart', '⌘←', modCmd, [K.left]),
+  MacKey('lineEnd', '⌘→', modCmd, [K.right]),
 ];
 
-/// 单字符 → (键码, 是否需要 Shift)
+String shortcutLabel(AppLocalizations l, String id) => switch (id) {
+      'copy' => l.scCopy,
+      'paste' => l.scPaste,
+      'cut' => l.scCut,
+      'selectAll' => l.scSelectAll,
+      'undo' => l.scUndo,
+      'redo' => l.scRedo,
+      'save' => l.scSave,
+      'find' => l.scFind,
+      'closeWindow' => l.scCloseWindow,
+      'quit' => l.scQuit,
+      'hide' => l.scHide,
+      'appSwitcher' => l.scAppSwitcher,
+      'windowSwitcher' => l.scWindowSwitcher,
+      'spotlight' => l.scSpotlight,
+      'inputSource' => l.scInputSource,
+      'lockScreen' => l.scLockScreen,
+      'forceQuit' => l.scForceQuit,
+      'screenshotFull' => l.scScreenshotFull,
+      'screenshotArea' => l.scScreenshotArea,
+      'lineStart' => l.scLineStart,
+      'lineEnd' => l.scLineEnd,
+      _ => id,
+    };
+
+/// Single character → (key code, shift required).
 const Map<String, List<int>> _charMap = {
   'a': [0x04, 0], 'b': [0x05, 0], 'c': [0x06, 0], 'd': [0x07, 0], 'e': [0x08, 0],
   'f': [0x09, 0], 'g': [0x0A, 0], 'h': [0x0B, 0], 'i': [0x0C, 0], 'j': [0x0D, 0],
@@ -102,13 +131,13 @@ class KeyStroke {
   final String label;
 }
 
-/// ASCII 文本 → 键码序列
+/// ASCII text → HID key sequence.
 List<KeyStroke> encodeAscii(String text) {
   final out = <KeyStroke>[];
   for (final ch in text.split('')) {
     final lower = ch.toLowerCase();
     final m = _charMap[lower];
-    if (m == null) continue; // 中文/emoji 在 ASCII 模式下跳过
+    if (m == null) continue; // Non-ASCII characters are skipped in this mode.
     final shift = m[1] == 1 || (ch != lower && ch.toUpperCase() == ch && _isLetter(ch));
     out.add(KeyStroke(shift ? modShift : 0, m[0], label: ch));
   }
@@ -117,12 +146,12 @@ List<KeyStroke> encodeAscii(String text) {
 
 bool _isLetter(String ch) => RegExp(r'^[A-Za-z]$').hasMatch(ch);
 
-/// 中文/任意 Unicode 字符 → Unicode Hex Input 的 4 位十六进制序列
-/// 每位都是「⌥ + hex 键」，且必须保持 ⌥ 不放（hold=true）
+/// Any BMP character → four hexadecimal digits for the macOS Unicode Hex Input
+/// source. Each stroke holds Option; a commit stroke releases it.
 List<KeyStroke> encodeUnicodeHex(String text) {
   final out = <KeyStroke>[];
   for (final rune in text.runes) {
-    if (rune > 0xFFFF) continue; // Unicode Hex Input 只支持 BMP
+    if (rune > 0xFFFF) continue; // Unicode Hex Input only supports the BMP.
     final hex = rune.toRadixString(16).padLeft(4, '0').toUpperCase();
     for (final c in hex.split('')) {
       final code = _hexKey(c);
@@ -135,7 +164,7 @@ List<KeyStroke> encodeUnicodeHex(String text) {
 }
 
 int _hexKey(String c) {
-  final m = {
+  const m = {
     '0': 0x27, '1': 0x1E, '2': 0x1F, '3': 0x20, '4': 0x21,
     '5': 0x22, '6': 0x23, '7': 0x24, '8': 0x25, '9': 0x26,
     'A': 0x04, 'B': 0x05, 'C': 0x06, 'D': 0x07, 'E': 0x08, 'F': 0x09,

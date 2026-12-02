@@ -36,7 +36,7 @@ class HidChannel {
         }
       },
       onError: (Object err) {
-        _ctrl.add(HidEvent('error', {'msg': '事件通道异常: $err'}));
+        _ctrl.add(HidEvent('error', {'msg': 'event channel error: $err'}));
       },
     );
   }
@@ -55,7 +55,7 @@ class HidChannel {
       final r = await _m.invokeMethod<bool>('register');
       return r ?? false;
     } on PlatformException catch (e) {
-      _ctrl.add(HidEvent('error', {'msg': e.message ?? '注册失败', 'code': e.code}));
+      _ctrl.add(HidEvent('error', {'msg': e.message ?? 'registration failed', 'code': e.code}));
       return false;
     } catch (_) {
       return false;
@@ -79,6 +79,13 @@ class HidChannel {
     } catch (_) {
       return false;
     }
+  }
+
+  /// 通知栏语言，与界面保持一致
+  Future<void> setLocale(String code) async {
+    try {
+      await _m.invokeMethod('setLocale', {'code': code});
+    } catch (_) {}
   }
 
   /// 锁屏后保持连接（前台服务 + 唤醒锁）

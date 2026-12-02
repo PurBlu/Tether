@@ -55,7 +55,7 @@ class LogStore extends ChangeNotifier {
 
   String dump() {
     final buf = StringBuffer();
-    buf.writeln('=== Tether 调试日志 ${DateTime.now()} ===');
+    buf.writeln('=== Tether log ${DateTime.now()} ===');
     for (final l in _lines) {
       buf.writeln(l.text);
     }
