@@ -217,7 +217,7 @@ class SettingsPage extends StatelessWidget {
                             color: scheme.onSurface)),
                     const SizedBox(height: 6),
                     Text(
-                      'v1.1.0 · ${l.stAboutBody}',
+                      'v1.1.1 · ${l.stAboutBody}',
                       style: TextStyle(
                           fontSize: 11.5, height: 1.5, color: scheme.onSurfaceVariant),
                     ),

@@ -1,5 +1,7 @@
 # Tether
 
+<img src="assets/icon/app_icon.png" width="112" alt="Tether icon">
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 Tether turns an Android phone into a wireless keyboard and mouse for macOS over the
@@ -10,7 +12,6 @@ required on the Mac side.
 - **Platform:** Android 9 (API 28) and above
 - **Target host:** macOS 12 and above
 - **Interface language:** English and Simplified Chinese (system default, or set manually)
-- **Version:** 1.1.0
 
 ---
 
@@ -266,24 +267,6 @@ flutter gen-l10n    # regenerate lib/l10n/app_localizations*.dart
 new `app_<code>.arb` file in `lib/l10n` and add the locale to `supportedLocales` in
 `lib/main.dart`. The foreground service notification follows the in-app language setting
 as well.
-
-## Version
-
-**1.1.0** — localization release.
-
-- Interface available in English and Simplified Chinese, selectable in Settings or
-  following the system locale
-- All UI strings extracted into ARB resources; diagnostic log lines normalized to English
-- Foreground service notification localized to match the selected language
-
-**1.0.0** — initial public release.
-
-- Bluetooth HID keyboard, mouse, and consumer control in a single composite device
-- Touchpad with gestures, text input, 21 shortcuts, and a dedicated Return key
-- Guided pointer calibration with automatic axis correction
-- Foreground service that maintains the connection across screen lock
-- Exponential-backoff recovery without invalidating the pairing
-- In-app diagnostic log with one-tap copy
 
 ## Contributing
 
