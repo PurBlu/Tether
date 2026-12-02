@@ -33,16 +33,20 @@ jobs:
       - name: Flutter version
         run: flutter --version
 
-      - name: Ensure Android scaffold
+      - name: Verify Android project
         run: |
-          if [ ! -f android/gradlew ]; then
-            echo "android/ 缺失，使用当前 Flutter SDK 生成标准工程骨架"
-            flutter create --platforms=android --org com --project-name tether /tmp/scaffold
-            rm -rf android
-            cp -R /tmp/scaffold/android .
-          else
-            echo "使用仓库自带的 android/ 工程"
+          # The Gradle wrapper must be tracked. If it is missing the whole android/
+          # directory used to be regenerated, which silently discarded the launcher
+          # icons, the signing configuration and the manifest customisations.
+          if [ ! -x android/gradlew ]; then
+            echo "::error::android/gradlew 缺失，Android 工程不完整，拒绝回退为重新生成"
+            exit 1
           fi
+          test -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml \
+            || { echo "::error::缺少自适应图标描述文件"; exit 1; }
+          test -f android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png \
+            || { echo "::error::缺少图标前景资源"; exit 1; }
+          echo "Android 工程完整，使用仓库自带配置"
 
       - name: Apply native HID layer
         run: |
