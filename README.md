@@ -11,23 +11,8 @@ required on the Mac side.
 
 - **Platform:** Android 9 (API 28) and above
 - **Target host:** macOS 12 and above
-- **Interface language:** English and Simplified Chinese (system default, or set manually)
 
 ---
-
-## Screenshots
-
-<table>
-    <tr>
-        <td>Touchpad
-        </td>
-        <td>Keyboard
-        </td>
-    </tr>
-    <tr>
-        <td><img src=[https://raw.githubusercontent.com/tw93/static/main/pake/WeRead.jpg](https://github.com/user-attachments/assets/45c46fcc-376b-43dc-ac84-d5ac3187bfb6) width=600/></td>
-        <td><img src=[https://raw.githubusercontent.com/tw93/static/main/pake/Twitter.jpg](https://github.com/user-attachments/assets/36267b05-7d7f-4018-9acf-26792d6bf5f8) width=600/></td>
-    </tr>
 
 
 ## Overview
@@ -37,6 +22,16 @@ control) through the Android `BluetoothHidDevice` API and streams input reports 
 paired Mac. All input processing happens on the phone; the Mac only receives standard
 HID reports, which means it requires no software installation and keeps working across
 OS updates.
+
+## Screenshots
+
+| Touchpad | Keyboard |
+| --- | --- |
+| <img width="1190" height="2484" alt="Screenshot_2026-12-03-23-01-28-538_com tether-edit" src="https://github.com/user-attachments/assets/0223575d-82c0-44a4-9b49-6e1a721a9a20" /> | <img width="1190" height="2484" alt="Screenshot_2026-12-03-23-03-01-948_com tether-edit" src="https://github.com/user-attachments/assets/43a7e53d-4a47-41be-b347-93486700b960" /> |
+
+| Devices | Settings |
+| --- | --- |
+| <img width="1190" height="2484" alt="Screenshot_2026-12-03-23-02-17-643_com tether-edit" src="https://github.com/user-attachments/assets/f2bbb953-5e29-44ad-b4c9-d73e1bf3683a" /> | <img width="1190" height="2484" alt="Screenshot_2026-12-03-23-02-26-376_com tether-edit" src="https://github.com/user-attachments/assets/4beec5cd-266f-422e-824e-15587c1aa938" /> |
 
 ## Features
 
