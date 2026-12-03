@@ -416,12 +416,6 @@ abstract class AppLocalizations {
   /// **'Return'**
   String get kbEnter;
 
-  /// No description provided for @kbEnterHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Same as pressing Return on the Mac'**
-  String get kbEnterHint;
-
   /// No description provided for @kbShortcutsTitle.
   ///
   /// In en, this message translates to:
@@ -1238,47 +1232,11 @@ abstract class AppLocalizations {
   /// **'Automatic reconnection disabled'**
   String get stAutoReconnectOff;
 
-  /// No description provided for @stLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Language'**
-  String get stLanguage;
-
-  /// No description provided for @stLanguageSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Interface language for the app'**
-  String get stLanguageSub;
-
-  /// No description provided for @stLangSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'Follow system'**
-  String get stLangSystem;
-
-  /// No description provided for @stLangZh.
-  ///
-  /// In en, this message translates to:
-  /// **'简体中文'**
-  String get stLangZh;
-
-  /// No description provided for @stLangEn.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get stLangEn;
-
   /// No description provided for @stAboutTitle.
   ///
   /// In en, this message translates to:
   /// **'About Tether'**
   String get stAboutTitle;
-
-  /// No description provided for @stAboutBody.
-  ///
-  /// In en, this message translates to:
-  /// **'No network access and no data collection. Logs stay on this device.'**
-  String get stAboutBody;
 
   /// No description provided for @stGainLevel1.
   ///
@@ -1591,6 +1549,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{s} s'**
   String durSeconds(int s);
+
+  /// No description provided for @stHelpSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get stHelpSection;
+
+  /// No description provided for @stReplayGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Replay setup guide'**
+  String get stReplayGuide;
+
+  /// No description provided for @stReplayGuideSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk through pairing and the available options again'**
+  String get stReplayGuideSub;
+
+  /// No description provided for @stAboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version 1.2.0'**
+  String get stAboutVersion;
+
+  /// No description provided for @stSectionPointer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pointer'**
+  String get stSectionPointer;
+
+  /// No description provided for @stSectionCalibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration'**
+  String get stSectionCalibration;
+
+  /// No description provided for @stSectionInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input'**
+  String get stSectionInput;
+
+  /// No description provided for @stSectionConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection'**
+  String get stSectionConnection;
+
+  /// No description provided for @stSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get stSectionAbout;
+
+  /// No description provided for @obSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get obSkip;
+
+  /// No description provided for @obNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get obNext;
+
+  /// No description provided for @obStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start using Tether'**
+  String get obStart;
+
+  /// No description provided for @obStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {i} of {n}'**
+  String obStep(int i, int n);
+
+  /// No description provided for @obWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone becomes the Mac\'s keyboard'**
+  String get obWelcomeTitle;
+
+  /// No description provided for @obWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tether exposes the phone as a standard Bluetooth keyboard and trackpad. No software is required on the Mac, and no data leaves the device.'**
+  String get obWelcomeBody;
+
+  /// No description provided for @obPoint1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Touchpad and keyboard'**
+  String get obPoint1Title;
+
+  /// No description provided for @obPoint1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Gestures, 21 macOS shortcuts, free text input and a dedicated Return key.'**
+  String get obPoint1Body;
+
+  /// No description provided for @obPoint2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Chinese input'**
+  String get obPoint2Title;
+
+  /// No description provided for @obPoint2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Available through the macOS Unicode Hex Input source, with setup guidance in the app.'**
+  String get obPoint2Body;
+
+  /// No description provided for @obPoint3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable connection'**
+  String get obPoint3Title;
+
+  /// No description provided for @obPoint3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection survives screen lock and recovers automatically after a drop.'**
+  String get obPoint3Body;
+
+  /// No description provided for @obPairTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair with your Mac'**
+  String get obPairTitle;
+
+  /// No description provided for @obPairBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button and allow the system prompt. Then select Tether under System Settings → Bluetooth on the Mac.'**
+  String get obPairBody;
+
+  /// No description provided for @obPairAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable pairing mode'**
+  String get obPairAction;
+
+  /// No description provided for @obPairWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the Mac to connect…'**
+  String get obPairWaiting;
+
+  /// No description provided for @obPairDone.
+  ///
+  /// In en, this message translates to:
+  /// **'The Mac is connected.'**
+  String get obPairDone;
+
+  /// No description provided for @obPairTip.
+  ///
+  /// In en, this message translates to:
+  /// **'The Mac initiates the connection; the phone only advertises itself.'**
+  String get obPairTip;
+
+  /// No description provided for @obDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup complete'**
+  String get obDoneTitle;
+
+  /// No description provided for @obDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pointer speed, scrolling, axis calibration and input options can be adjusted at any time in Settings.'**
+  String get obDoneBody;
+
+  /// No description provided for @obDoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings → Help to run this guide again.'**
+  String get obDoneHint;
 }
 
 class _AppLocalizationsDelegate

@@ -1,15 +1,18 @@
 {
   "@@locale": "en",
-
   "appTitle": "Tether",
-
   "navTouchpad": "Touchpad",
   "navKeyboard": "Keyboard",
   "navDevice": "Devices",
   "navSettings": "Settings",
-
   "connectedTo": "Connected to {name}",
-  "@connectedTo": { "placeholders": { "name": { "type": "String" } } },
+  "@connectedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notConnected": "Not connected",
   "notConnectedMac": "Mac not connected",
   "recovering": "Reconnecting…",
@@ -20,7 +23,6 @@
   "done": "Done",
   "back": "Back",
   "online": "Online",
-
   "tpHintConnected": "Single-finger move · tap to click · two-finger scroll · two-finger tap for right click · double tap to open",
   "tpHintDisconnected": "Open Devices and enable pairing mode, then select Tether in the Bluetooth list on your Mac",
   "tpPadHintConnected": "Drag here to control the Mac pointer",
@@ -44,7 +46,6 @@
   "mediaVolumeUp": "Volume +",
   "mediaMute": "Mute",
   "mediaFallbackNote": "Media keys use the compatibility mode: F10/F11/F12/F14",
-
   "kbTitle": "Keyboard",
   "kbImeHelpTooltip": "Chinese input",
   "kbWarnTitle": "Chinese input requires the Unicode Hex input source",
@@ -56,17 +57,37 @@
   "kbCjkWarning": "Chinese text detected, but Unicode Hex mode is disabled. Nothing will be typed. Enable the switch above first.",
   "kbPreparing": "Preparing…",
   "kbSending": "Sending {done}/{total}",
-  "@kbSending": { "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } } },
+  "@kbSending": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "kbSend": "Send to Mac",
   "kbSendOffline": "Send (not connected)",
   "kbEnter": "Return",
-  "kbEnterHint": "Same as pressing Return on the Mac",
   "kbShortcutsTitle": "Shortcuts",
   "kbShortcutsHint": "Tap to send to the Mac",
   "kbSent": "{count, plural, =1{Sent 1 character} other{Sent {count} characters}}",
-  "@kbSent": { "placeholders": { "count": { "type": "int" } } },
+  "@kbSent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "kbSentShortcut": "Sent {combo}",
-  "@kbSentShortcut": { "placeholders": { "combo": { "type": "String" } } },
+  "@kbSentShortcut": {
+    "placeholders": {
+      "combo": {
+        "type": "String"
+      }
+    }
+  },
   "kbSendFailed": "Send failed: not connected",
   "kbEmptyInput": "Enter the text to send first",
   "kbNotPaired": "Not connected to a Mac. Complete pairing first.",
@@ -77,7 +98,6 @@
   "kbImeStep4": "4. Return to this page and enable Unicode Hex mode",
   "kbImeStep5": "5. Type Chinese text and send (about 0.2 s per character)",
   "kbImeNote": "This method relies on the macOS input source converting four hexadecimal digits into a character, so that input source must be active. Characters outside the Basic Multilingual Plane, such as most emoji, are not supported.",
-
   "scCopy": "Copy",
   "scPaste": "Paste",
   "scCut": "Cut",
@@ -99,7 +119,6 @@
   "scScreenshotArea": "Screenshot area",
   "scLineStart": "Line start",
   "scLineEnd": "Line end",
-
   "dvTitle": "Devices",
   "dvRefreshTooltip": "Refresh status",
   "dvRefreshed": "Status refreshed",
@@ -161,7 +180,6 @@
   "dvManualDisconnectHint": "After a manual disconnect the app will not reconnect on its own. Use the button below to restore it.",
   "dvReconnectPairing": "Reconnect / enable pairing mode",
   "dvReconnectedToast": "Pairing mode enabled. Connect from the Mac.",
-
   "stTitle": "Settings",
   "stPointerSection": "Pointer",
   "stPointerSub": "Adjust pointer and scrolling response",
@@ -202,13 +220,7 @@
   "stAutoReconnectSub": "Applies to cold start only; manually disconnected sessions are never restored",
   "stAutoReconnectOn": "The next launch will attempt to reconnect",
   "stAutoReconnectOff": "Automatic reconnection disabled",
-  "stLanguage": "Language",
-  "stLanguageSub": "Interface language for the app",
-  "stLangSystem": "Follow system",
-  "stLangZh": "简体中文",
-  "stLangEn": "English",
   "stAboutTitle": "About Tether",
-  "stAboutBody": "No network access and no data collection. Logs stay on this device.",
   "stGainLevel1": "Fine: precise pixel selection on small screens",
   "stGainLevel2": "Standard: close to a Mac trackpad",
   "stGainLevel3": "Fast: typical for large displays",
@@ -222,19 +234,42 @@
   "stAxisSwap": "X/Y swapped",
   "stAxisInvX": "X inverted",
   "stAxisInvY": "Y inverted",
-
   "calTitle": "Pointer calibration",
   "calStep": "Step {index} of 4",
-  "@calStep": { "placeholders": { "index": { "type": "int" } } },
+  "@calStep": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "calFixedTimes": "{count, plural, =1{1 automatic correction applied} other{{count} automatic corrections applied}}",
-  "@calFixedTimes": { "placeholders": { "count": { "type": "int" } } },
+  "@calFixedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "calMoving": "Moving the pointer {dir}…",
-  "@calMoving": { "placeholders": { "dir": { "type": "String" } } },
+  "@calMoving": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
   "calWatch": "Watch the pointer on the Mac screen",
   "calQuestion": "Which direction did the pointer actually move?",
   "calHowTo": "Tap the button below. The app moves the pointer a fixed 40 pixels; answer after observing it.",
   "calTest": "Test {dir}",
-  "@calTest": { "placeholders": { "dir": { "type": "String" } } },
+  "@calTest": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
   "calWhereNow": "Which way did the pointer move?",
   "calNoMovement": "Did not move",
   "calManualTitle": "Automatic correction did not take effect. Adjust manually.",
@@ -251,7 +286,13 @@
   "calAgain": "Recalibrate",
   "calNoMovementToast": "Pointer did not move. Check that Devices shows a connection; if it does, copy the log for analysis.",
   "calCorrectToast": "{dir}: direction is correct",
-  "@calCorrectToast": { "placeholders": { "dir": { "type": "String" } } },
+  "@calCorrectToast": {
+    "placeholders": {
+      "dir": {
+        "type": "String"
+      }
+    }
+  },
   "calManualFallbackToast": "Automatic correction failed twice. Adjust the switches manually.",
   "calFixInvX": "Horizontal direction was reversed. Invert X axis has been enabled.",
   "calFixInvY": "Vertical direction was reversed. Invert Y axis has been enabled.",
@@ -260,13 +301,11 @@
   "dirLeft": "left",
   "dirUp": "up",
   "dirDown": "down",
-
   "logTitle": "Activity log",
   "logCopyAll": "Copy all",
   "logCopied": "Log copied to the clipboard",
   "logEmpty": "No entries",
-
-"durHours": "{h} h {m} min",
+  "durHours": "{h} h {m} min",
   "@durHours": {
     "placeholders": {
       "h": {
@@ -295,5 +334,45 @@
         "type": "int"
       }
     }
-  }
+  },
+  "stHelpSection": "Help",
+  "stReplayGuide": "Replay setup guide",
+  "stReplayGuideSub": "Walk through pairing and the available options again",
+  "stAboutVersion": "Version 1.2.0",
+  "stSectionPointer": "Pointer",
+  "stSectionCalibration": "Calibration",
+  "stSectionInput": "Input",
+  "stSectionConnection": "Connection",
+  "stSectionAbout": "About",
+  "obSkip": "Skip",
+  "obNext": "Next",
+  "obStart": "Start using Tether",
+  "obStep": "Step {i} of {n}",
+  "@obStep": {
+    "placeholders": {
+      "i": {
+        "type": "int"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "obWelcomeTitle": "Your phone becomes the Mac's keyboard",
+  "obWelcomeBody": "Tether exposes the phone as a standard Bluetooth keyboard and trackpad. No software is required on the Mac, and no data leaves the device.",
+  "obPoint1Title": "Touchpad and keyboard",
+  "obPoint1Body": "Gestures, 21 macOS shortcuts, free text input and a dedicated Return key.",
+  "obPoint2Title": "Chinese input",
+  "obPoint2Body": "Available through the macOS Unicode Hex Input source, with setup guidance in the app.",
+  "obPoint3Title": "Stable connection",
+  "obPoint3Body": "The connection survives screen lock and recovers automatically after a drop.",
+  "obPairTitle": "Pair with your Mac",
+  "obPairBody": "Tap the button and allow the system prompt. Then select Tether under System Settings → Bluetooth on the Mac.",
+  "obPairAction": "Enable pairing mode",
+  "obPairWaiting": "Waiting for the Mac to connect…",
+  "obPairDone": "The Mac is connected.",
+  "obPairTip": "The Mac initiates the connection; the phone only advertises itself.",
+  "obDoneTitle": "Setup complete",
+  "obDoneBody": "Pointer speed, scrolling, axis calibration and input options can be adjusted at any time in Settings.",
+  "obDoneHint": "Open Settings → Help to run this guide again."
 }

@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/widgets.dart';
-
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 灵敏度的映射规则：滑杆上线性拖动，实际倍率按指数增长。
@@ -33,9 +32,6 @@ class SettingsState extends ChangeNotifier {
   bool unicodeHexMode = false;
   bool mediaFallback = false;
 
-  /// 'system' | 'zh' | 'en'
-  String language = 'system';
-
   Future<void> load() async {
     sensitivity =
         (_p.getDouble('sensV2') ?? _p.getDouble('sens') ?? 1.6).clamp(kGainMin, kGainMax);
@@ -50,7 +46,6 @@ class SettingsState extends ChangeNotifier {
     lockKeepAlive = _p.getBool('lockKeep') ?? true;
     unicodeHexMode = _p.getBool('unihex') ?? false;
     mediaFallback = _p.getBool('mediaFb') ?? false;
-    language = _p.getString('lang') ?? 'system';
     notifyListeners();
   }
 
@@ -73,7 +68,6 @@ class SettingsState extends ChangeNotifier {
     _p.setBool('lockKeep', lockKeepAlive);
     _p.setBool('unihex', unicodeHexMode);
     _p.setBool('mediaFb', mediaFallback);
-    _p.setString('lang', language);
   }
 
   void setSensitivity(double v) => _commit(() => sensitivity = v.clamp(kGainMin, kGainMax));
@@ -88,7 +82,6 @@ class SettingsState extends ChangeNotifier {
   void setLockKeepAlive(bool v) => _commit(() => lockKeepAlive = v);
   void setUnicodeHexMode(bool v) => _commit(() => unicodeHexMode = v);
   void setMediaFallback(bool v) => _commit(() => mediaFallback = v);
-  void setLanguage(String v) => _commit(() => language = v);
 
   void resetPointers() => _commit(() {
         swapXY = false;
@@ -111,11 +104,9 @@ class SettingsState extends ChangeNotifier {
   static double tToGain(double t) =>
       kGainMin * math.pow(kGainMax / kGainMin, t.clamp(0.0, 1.0));
 
-
-  /// 语言偏好：null 表示跟随系统
-  Locale? get localeOverride => switch (language) {
-        'zh' => const Locale('zh', 'CN'),
-        'en' => const Locale('en', 'US'),
-        _ => null,
-      };
+  bool get onboarded => _p.getBool('onboarded') ?? false;
+  Future<void> markOnboarded() async {
+    await _p.setBool('onboarded', true);
+    notifyListeners();
+  }
 }

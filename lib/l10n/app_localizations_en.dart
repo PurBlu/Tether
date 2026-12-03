@@ -180,9 +180,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kbEnter => 'Return';
 
   @override
-  String get kbEnterHint => 'Same as pressing Return on the Mac';
-
-  @override
   String get kbShortcutsTitle => 'Shortcuts';
 
   @override
@@ -637,26 +634,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stAutoReconnectOff => 'Automatic reconnection disabled';
 
   @override
-  String get stLanguage => 'Language';
-
-  @override
-  String get stLanguageSub => 'Interface language for the app';
-
-  @override
-  String get stLangSystem => 'Follow system';
-
-  @override
-  String get stLangZh => '简体中文';
-
-  @override
-  String get stLangEn => 'English';
-
-  @override
   String get stAboutTitle => 'About Tether';
-
-  @override
-  String get stAboutBody =>
-      'No network access and no data collection. Logs stay on this device.';
 
   @override
   String get stGainLevel1 => 'Fine: precise pixel selection on small screens';
@@ -846,4 +824,104 @@ class AppLocalizationsEn extends AppLocalizations {
   String durSeconds(int s) {
     return '$s s';
   }
+
+  @override
+  String get stHelpSection => 'Help';
+
+  @override
+  String get stReplayGuide => 'Replay setup guide';
+
+  @override
+  String get stReplayGuideSub =>
+      'Walk through pairing and the available options again';
+
+  @override
+  String get stAboutVersion => 'Version 1.2.0';
+
+  @override
+  String get stSectionPointer => 'Pointer';
+
+  @override
+  String get stSectionCalibration => 'Calibration';
+
+  @override
+  String get stSectionInput => 'Input';
+
+  @override
+  String get stSectionConnection => 'Connection';
+
+  @override
+  String get stSectionAbout => 'About';
+
+  @override
+  String get obSkip => 'Skip';
+
+  @override
+  String get obNext => 'Next';
+
+  @override
+  String get obStart => 'Start using Tether';
+
+  @override
+  String obStep(int i, int n) {
+    return 'Step $i of $n';
+  }
+
+  @override
+  String get obWelcomeTitle => 'Your phone becomes the Mac\'s keyboard';
+
+  @override
+  String get obWelcomeBody =>
+      'Tether exposes the phone as a standard Bluetooth keyboard and trackpad. No software is required on the Mac, and no data leaves the device.';
+
+  @override
+  String get obPoint1Title => 'Touchpad and keyboard';
+
+  @override
+  String get obPoint1Body =>
+      'Gestures, 21 macOS shortcuts, free text input and a dedicated Return key.';
+
+  @override
+  String get obPoint2Title => 'Chinese input';
+
+  @override
+  String get obPoint2Body =>
+      'Available through the macOS Unicode Hex Input source, with setup guidance in the app.';
+
+  @override
+  String get obPoint3Title => 'Stable connection';
+
+  @override
+  String get obPoint3Body =>
+      'The connection survives screen lock and recovers automatically after a drop.';
+
+  @override
+  String get obPairTitle => 'Pair with your Mac';
+
+  @override
+  String get obPairBody =>
+      'Tap the button and allow the system prompt. Then select Tether under System Settings → Bluetooth on the Mac.';
+
+  @override
+  String get obPairAction => 'Enable pairing mode';
+
+  @override
+  String get obPairWaiting => 'Waiting for the Mac to connect…';
+
+  @override
+  String get obPairDone => 'The Mac is connected.';
+
+  @override
+  String get obPairTip =>
+      'The Mac initiates the connection; the phone only advertises itself.';
+
+  @override
+  String get obDoneTitle => 'Setup complete';
+
+  @override
+  String get obDoneBody =>
+      'Pointer speed, scrolling, axis calibration and input options can be adjusted at any time in Settings.';
+
+  @override
+  String get obDoneHint => 'Open Settings → Help to run this guide again.';
 }

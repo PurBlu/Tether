@@ -170,10 +170,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kbSendOffline => '发送（未连接）';
 
   @override
-  String get kbEnter => '回车';
-
-  @override
-  String get kbEnterHint => '相当于在 Mac 上按 Return';
+  String get kbEnter => 'Return';
 
   @override
   String get kbShortcutsTitle => '常用快捷键';
@@ -593,25 +590,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get stAutoReconnectOff => '已关闭自动重连';
 
   @override
-  String get stLanguage => '语言';
-
-  @override
-  String get stLanguageSub => '应用界面语言';
-
-  @override
-  String get stLangSystem => '跟随系统';
-
-  @override
-  String get stLangZh => '简体中文';
-
-  @override
-  String get stLangEn => 'English';
-
-  @override
   String get stAboutTitle => '关于 Tether';
-
-  @override
-  String get stAboutBody => '不联网、不上传任何数据，日志仅保存在本机。';
 
   @override
   String get stGainLevel1 => '精细：适合小屏逐像素点选';
@@ -784,4 +763,97 @@ class AppLocalizationsZh extends AppLocalizations {
   String durSeconds(int s) {
     return '$s 秒';
   }
+
+  @override
+  String get stHelpSection => '帮助';
+
+  @override
+  String get stReplayGuide => '重新查看使用向导';
+
+  @override
+  String get stReplayGuideSub => '再次演示配对流程与可调整的选项';
+
+  @override
+  String get stAboutVersion => '版本 1.2.0';
+
+  @override
+  String get stSectionPointer => '指针';
+
+  @override
+  String get stSectionCalibration => '校准';
+
+  @override
+  String get stSectionInput => '输入';
+
+  @override
+  String get stSectionConnection => '连接';
+
+  @override
+  String get stSectionAbout => '关于';
+
+  @override
+  String get obSkip => '跳过';
+
+  @override
+  String get obNext => '下一步';
+
+  @override
+  String get obStart => '开始使用';
+
+  @override
+  String obStep(int i, int n) {
+    return '第 $i 步，共 $n 步';
+  }
+
+  @override
+  String get obWelcomeTitle => '让手机成为 Mac 的键盘';
+
+  @override
+  String get obWelcomeBody =>
+      'Tether 将手机作为标准的蓝牙键盘与触控板提供给 Mac。Mac 端无需安装任何软件，数据不出本机。';
+
+  @override
+  String get obPoint1Title => '触控板与键盘';
+
+  @override
+  String get obPoint1Body => '手势操作、21 项 macOS 快捷键、自由文本输入与独立 Return 键。';
+
+  @override
+  String get obPoint2Title => '中文输入';
+
+  @override
+  String get obPoint2Body => '借助 macOS 的 Unicode 十六进制输入法实现，应用内提供设置步骤。';
+
+  @override
+  String get obPoint3Title => '连接稳定';
+
+  @override
+  String get obPoint3Body => '锁屏后连接保持，异常断开后自动恢复。';
+
+  @override
+  String get obPairTitle => '与 Mac 配对';
+
+  @override
+  String get obPairBody => '点击下方按钮并允许系统弹窗，随后在 Mac 的「系统设置 → 蓝牙」中选择 Tether。';
+
+  @override
+  String get obPairAction => '开启配对模式';
+
+  @override
+  String get obPairWaiting => '等待 Mac 连接…';
+
+  @override
+  String get obPairDone => 'Mac 已连接。';
+
+  @override
+  String get obPairTip => '连接由 Mac 发起，手机仅负责可被发现。';
+
+  @override
+  String get obDoneTitle => '设置完成';
+
+  @override
+  String get obDoneBody => '指针速度、滚动、方向校准与输入选项均可随时在设置中调整。';
+
+  @override
+  String get obDoneHint => '如需再次查看，请前往「设置 → 帮助」。';
 }

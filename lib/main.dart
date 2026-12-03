@@ -35,11 +35,9 @@ Future<void> main() async {
   );
 
   await hid.setAutoReconnect(settings.autoReconnect);
-  await hid.setLocale(_effectiveLanguage(settings));
 
   settings.addListener(() {
     unawaited(hid.setAutoReconnect(settings.autoReconnect));
-    unawaited(hid.setLocale(_effectiveLanguage(settings)));
     if (settings.wakeLock) {
       WakelockPlus.enable();
     } else {
@@ -65,20 +63,11 @@ Future<void> main() async {
   );
 }
 
-/// Resolves the language actually used by the UI, so the foreground service can
-/// localize its notification with the same choice.
-String _effectiveLanguage(SettingsState s) {
-  if (s.language == 'en' || s.language == 'zh') return s.language;
-  final sys = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-  return sys == 'en' ? 'en' : 'zh';
-}
-
 class TetherApp extends StatelessWidget {
   const TetherApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsState>();
     return MaterialApp(
       onGenerateTitle: (ctx) => AppLocalizations.of(ctx).appTitle,
       debugShowCheckedModeBanner: false,
@@ -90,7 +79,6 @@ class TetherApp extends StatelessWidget {
       // the selected language.
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      locale: settings.localeOverride,
       scrollBehavior: const MaterialScrollBehavior().copyWith(
         physics: const BouncingScrollPhysics(),
       ),

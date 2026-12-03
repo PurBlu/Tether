@@ -16,7 +16,6 @@ import 'dart:math' as math;
 import 'package:image/image.dart' as img;
 
 const String sourcePath = 'assets/icon/app_icon_source.png';
-const String backgroundPath = 'assets/icon/app_icon_background.png';
 const String resDir = 'android/app/src/main/res';
 const String assetOutDir = 'assets/icon';
 
@@ -46,21 +45,6 @@ void main() {
   }
   stdout.writeln('source ${source.width}x${source.height}');
 
-  final background = img.decodePng(File(backgroundPath).readAsBytesSync());
-  if (background == null) {
-    stderr.writeln('Failed to decode $backgroundPath');
-    exit(1);
-  }
-
-  // Full-bleed gradient: the background layer is scaled up and centre-cropped so
-  // its rounded corners fall outside the canvas. The artwork is then composited
-  // over it, producing an opaque square for the adaptive foreground whose
-  // corners continue the gradient instead of showing a hard edge.
-  final bleed = _bleedBackground(background, source.width, source.height);
-  final flat = img.compositeImage(bleed, source);
-
-  final bg = _sampleBackground(source);
-  stdout.writeln('background colour: #${bg.toRadixString(16).padLeft(6, '0')}');
 
   for (final entry in legacySizes.entries) {
     final dir = Directory('$resDir/mipmap-${entry.key}')..createSync(recursive: true);
@@ -75,21 +59,19 @@ void main() {
     File('${dir.path}/ic_launcher_round.png').writeAsBytesSync(bytes);
   }
 
+  final art = _extractArtwork(source);
+  final bbox = _bounds(art);
+  stdout.writeln('artwork bounds: $bbox');
+
   for (final entry in adaptiveSizes.entries) {
     final size = entry.value;
     final dir = Directory('$resDir/drawable-${entry.key}')..createSync(recursive: true);
 
-    final fg = img.copyResize(
-      _cleanEdges(flat, bleed),
-      width: size,
-      height: size,
-      interpolation: img.Interpolation.cubic,
-    );
+    final fg = _placeArtwork(art, bbox, size, 0.56);
     File('${dir.path}/ic_launcher_foreground.png').writeAsBytesSync(img.encodePng(fg));
 
-    final solid = img.Image(width: size, height: size, numChannels: 4);
-    img.fill(solid, color: _asColor(bg));
-    File('${dir.path}/ic_launcher_background.png').writeAsBytesSync(img.encodePng(solid));
+    final bg = _renderGradient(source, size);
+    File('${dir.path}/ic_launcher_background.png').writeAsBytesSync(img.encodePng(bg));
   }
 
   final anydpi = Directory('$resDir/mipmap-anydpi-v26')..createSync(recursive: true);
@@ -109,44 +91,87 @@ void main() {
   stdout.writeln('done: legacy + adaptive icons written to $resDir');
 }
 
-/// Blends the outer band of the artwork into the pure background gradient, so the
-/// original icon's edge highlight cannot show up as a ring once the launcher mask
-/// crops the icon.
-img.Image _cleanEdges(img.Image art, img.Image background) {
-  const solidUntil = 0.12;   // fully background
-  const blendUntil = 0.20;   // blend back to artwork
-  final out = img.Image(width: art.width, height: art.height, numChannels: 4);
-  final shortest = math.min(art.width, art.height);
-  for (var y = 0; y < art.height; y++) {
-    for (var x = 0; x < art.width; x++) {
-      final edge = math.min(
-        math.min(x, y),
-        math.min(art.width - 1 - x, art.height - 1 - y),
-      );
-      final d = edge / shortest;
-      if (d >= blendUntil) {
-        out.setPixelRgba(x, y, art.getPixel(x, y).r, art.getPixel(x, y).g,
-            art.getPixel(x, y).b, 255);
-        continue;
-      }
-      final bgp = background.getPixel(x, y);
-      if (d <= solidUntil) {
-        out.setPixelRgba(x, y, bgp.r, bgp.g, bgp.b, 255);
+/// Extracts the phone and cursor from the composed artwork. The background is a
+/// purple gradient where green is the lowest channel, while the phone is cyan-blue
+/// (green above red) and the cursor is near-white; that separates the layers without
+/// relying on the separately exported background file, whose gradient does not match
+/// the composed export pixel for pixel.
+img.Image _extractArtwork(img.Image src) {
+  final out = img.Image(width: src.width, height: src.height, numChannels: 4);
+  for (var y = 0; y < src.height; y++) {
+    for (var x = 0; x < src.width; x++) {
+      final p = src.getPixel(x, y);
+      final r = p.r.toInt(), g = p.g.toInt(), b = p.b.toInt();
+
+      final cyan = (g - r) / 255.0;
+      final white = (math.min(r, math.min(g, b)) - 150) / 105.0;
+      var a = math.max(cyan * 7.0, white * 2.6).clamp(0.0, 1.0);
+
+      // The composed export carries a light rim around its rounded square; it
+      // would otherwise be captured as artwork and inflate the bounds.
+      final edge = math.min(math.min(x, y), math.min(src.width - 1 - x, src.height - 1 - y));
+      if (edge < src.width * 0.07) a = 0;
+
+      if (a <= 0.02) {
+        out.setPixelRgba(x, y, 0, 0, 0, 0);
       } else {
-        final k = (d - solidUntil) / (blendUntil - solidUntil);
-        final a = art.getPixel(x, y);
-        out.setPixelRgba(
-          x,
-          y,
-          (bgp.r + (a.r - bgp.r) * k).round(),
-          (bgp.g + (a.g - bgp.g) * k).round(),
-          (bgp.b + (a.b - bgp.b) * k).round(),
-          255,
-        );
+        out.setPixelRgba(x, y, r, g, b, (a * 255).round());
       }
     }
   }
   return out;
+}
+
+/// Non-transparent bounds of the artwork.
+({int x0, int y0, int x1, int y1}) _bounds(img.Image art) {
+  var x0 = art.width, y0 = art.height, x1 = 0, y1 = 0;
+  for (var y = 0; y < art.height; y++) {
+    for (var x = 0; x < art.width; x++) {
+      if (art.getPixel(x, y).a > 16) {
+        if (x < x0) x0 = x;
+        if (y < y0) y0 = y;
+        if (x > x1) x1 = x;
+        if (y > y1) y1 = y;
+      }
+    }
+  }
+  if (x1 <= x0 || y1 <= y0) {
+    return (x0: 0, y0: 0, x1: art.width - 1, y1: art.height - 1);
+  }
+  return (x0: x0, y0: y0, x1: x1, y1: y1);
+}
+
+/// Centres the artwork on a transparent canvas, scaled so its longest side occupies
+/// [fraction] of the canvas. Adaptive icons only guarantee the central 72dp of the
+/// 108dp canvas, so the artwork must stay well inside that safe zone.
+img.Image _placeArtwork(
+  img.Image art,
+  ({int x0, int y0, int x1, int y1}) bbox,
+  int size,
+  double fraction,
+) {
+  final artW = bbox.x1 - bbox.x0 + 1;
+  final artH = bbox.y1 - bbox.y0 + 1;
+  final target = size * fraction;
+  final scale = target / math.max(artW, artH);
+
+  final cropped = img.copyCrop(art, x: bbox.x0, y: bbox.y0, width: artW, height: artH);
+  final resized = img.copyResize(
+    cropped,
+    width: (artW * scale).round(),
+    height: (artH * scale).round(),
+    interpolation: img.Interpolation.cubic,
+  );
+
+  final canvas = img.Image(width: size, height: size, numChannels: 4);
+  img.fill(canvas, color: img.ColorRgba8(0, 0, 0, 0));
+  img.compositeImage(
+    canvas,
+    resized,
+    dstX: ((size - resized.width) / 2).round(),
+    dstY: ((size - resized.height) / 2).round(),
+  );
+  return canvas;
 }
 
 /// Crops to the centre at [factor] > 1, so the artwork's own edge highlight falls
@@ -163,46 +188,99 @@ img.Image _zoom(img.Image src, double factor) {
   );
 }
 
-/// Scales the background layer so its rounded corners are cropped away.
-img.Image _bleedBackground(img.Image background, int width, int height) {
-  const overscan = 1.22;
-  final scaled = img.copyResize(
-    background,
-    width: (width * overscan).round(),
-    height: (height * overscan).round(),
-    interpolation: img.Interpolation.cubic,
-  );
-  final x = ((scaled.width - width) / 2).round();
-  final y = ((scaled.height - height) / 2).round();
-  return img.copyCrop(scaled, x: x, y: y, width: width, height: height);
-}
-
-/// Representative background colour: the average of the artwork near the top and
-/// bottom edges, where the gradient is sampled without any foreground content.
-int _sampleBackground(img.Image src) {
-  final points = <(int, int)>[
-    (src.width ~/ 2, (src.height * 0.06).round()),
-    (src.width ~/ 2, (src.height * 0.94).round()),
-    ((src.width * 0.08).round(), src.height ~/ 2),
-    ((src.width * 0.92).round(), src.height ~/ 2),
-  ];
-  var r = 0, g = 0, b = 0;
-  for (final p in points) {
-    final px = src.getPixel(p.$1, p.$2);
-    r += px.r.toInt();
-    g += px.g.toInt();
-    b += px.b.toInt();
+/// Fits a linear gradient to the artwork's own background and renders it full
+/// bleed. Fitting instead of cropping the supplied background file matters because
+/// that file also contains the artwork and its rounded corners.
+img.Image _renderGradient(img.Image src, int size) {
+  const band = 0.04;
+  final xs = <double>[], ys = <double>[], rs = <double>[], gs = <double>[], bs = <double>[];
+  final edge = (src.width * band).round();
+  for (var y = 0; y < src.height; y += 3) {
+    for (var x = 0; x < src.width; x += 3) {
+      final nearEdge = x < edge || y < edge || x > src.width - edge || y > src.height - edge;
+      if (!nearEdge) continue;
+      final p = src.getPixel(x, y);
+      xs.add(x / src.width);
+      ys.add(y / src.height);
+      rs.add(p.r.toDouble());
+      gs.add(p.g.toDouble());
+      bs.add(p.b.toDouble());
+    }
   }
-  final n = points.length;
-  return ((r ~/ n) << 16) | ((g ~/ n) << 8) | (b ~/ n);
+
+  final cr = _fitPlane(xs, ys, rs);
+  final cg = _fitPlane(xs, ys, gs);
+  final cb = _fitPlane(xs, ys, bs);
+
+  final out = img.Image(width: size, height: size, numChannels: 4);
+  for (var y = 0; y < size; y++) {
+    for (var x = 0; x < size; x++) {
+      final nx = x / size, ny = y / size;
+      out.setPixelRgba(
+        x,
+        y,
+        _clamp8(cr[0] + cr[1] * nx + cr[2] * ny),
+        _clamp8(cg[0] + cg[1] * nx + cg[2] * ny),
+        _clamp8(cb[0] + cb[1] * nx + cb[2] * ny),
+        255,
+      );
+    }
+  }
+  return out;
 }
 
-img.Color _asColor(int rgb) => img.ColorRgba8(
-      (rgb >> 16) & 0xFF,
-      (rgb >> 8) & 0xFF,
-      rgb & 0xFF,
-      255,
-    );
+/// Least-squares fit of v = a + b*x + c*y.
+List<double> _fitPlane(List<double> xs, List<double> ys, List<double> vs) {
+  var n = 0.0, sx = 0.0, sy = 0.0, sxx = 0.0, sxy = 0.0, syy = 0.0;
+  var sv = 0.0, sxv = 0.0, syv = 0.0;
+  for (var i = 0; i < xs.length; i++) {
+    final x = xs[i], y = ys[i], v = vs[i];
+    n += 1;
+    sx += x;
+    sy += y;
+    sxx += x * x;
+    sxy += x * y;
+    syy += y * y;
+    sv += v;
+    sxv += x * v;
+    syv += y * v;
+  }
+  return _solve3(
+    [n, sx, sy, sv],
+    [sx, sxx, sxy, sxv],
+    [sy, sxy, syy, syv],
+  );
+}
+
+/// Gaussian elimination with partial pivoting on a 3x4 augmented matrix.
+List<double> _solve3(List<double> r0, List<double> r1, List<double> r2) {
+  final m = [r0, r1, r2];
+  for (var col = 0; col < 3; col++) {
+    var pivot = col;
+    for (var r = col + 1; r < 3; r++) {
+      if (m[r][col].abs() > m[pivot][col].abs()) pivot = r;
+    }
+    final tmp = m[col];
+    m[col] = m[pivot];
+    m[pivot] = tmp;
+
+    final d = m[col][col];
+    if (d.abs() < 1e-9) return [0, 0, 0];
+    for (var c = col; c < 4; c++) {
+      m[col][c] /= d;
+    }
+    for (var r = 0; r < 3; r++) {
+      if (r == col) continue;
+      final f = m[r][col];
+      for (var c = col; c < 4; c++) {
+        m[r][c] -= f * m[col][c];
+      }
+    }
+  }
+  return [m[0][3], m[1][3], m[2][3]];
+}
+
+int _clamp8(double v) => v.round().clamp(0, 255);
 
 /// Kept for ad-hoc inspection: prints the non-transparent bounds of an image.
 void debugBounds(img.Image art) {

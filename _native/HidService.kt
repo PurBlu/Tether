@@ -32,7 +32,7 @@ class HidService : Service() {
 
         /** Notification language, synced from the Flutter layer. */
         @Volatile
-        private var english = false
+        private var english = java.util.Locale.getDefault().language == "en"
 
         fun start(ctx: Context) {
             val i = Intent(ctx, HidService::class.java)

@@ -51,16 +51,17 @@ class _TouchpadPageState extends State<TouchpadPage> {
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
           child: Column(
             children: [
-              StatusBanner(
-                connected: link.connected,
-                text: link.connected
-                    ? l.connectedTo(link.deviceName)
-                    : (link.recovering ? l.recovering : l.notConnectedMac),
-                sub: link.connected
-                    ? l.tpHintConnected
-                    : (link.recovering ? l.dvRecoveringHint : l.tpHintDisconnected),
-              ),
-              const SizedBox(height: 10),
+              // 已连接时不显示状态条：触摸板本身就是连接可用的证据，
+              // 只在未连接或恢复中提示用户。
+              if (!link.connected)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: StatusBanner(
+                    connected: false,
+                    text: link.recovering ? l.recovering : l.notConnectedMac,
+                    sub: link.recovering ? l.dvRecoveringHint : l.tpHintDisconnected,
+                  ),
+                ),
               Expanded(
                 child: Listener(
                   behavior: HitTestBehavior.opaque,

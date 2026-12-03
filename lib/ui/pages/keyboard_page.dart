@@ -173,20 +173,54 @@ class _KeyboardPageState extends State<KeyboardPage> {
                 ),
               ),
 
-            SizedBox(
-              height: 52,
-              child: FilledButton.icon(
-                onPressed: _busy ? null : _send,
-                icon: _busy
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.send, size: 18),
-                label: Text(_busy
-                    ? (_total == 0 ? l.kbPreparing : l.kbSending(_done, _total))
-                    : (link.connected ? l.kbSend : l.kbSendOffline)),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: SizedBox(
+                    height: 54,
+                    child: FilledButton.icon(
+                      onPressed: _busy ? null : _send,
+                      icon: _busy
+                          ? const SizedBox(
+                              width: 15,
+                              height: 15,
+                              child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.send, size: 18),
+                      label: Text(
+                        _busy
+                            ? (_total == 0 ? l.kbPreparing : l.kbSending(_done, _total))
+                            : (link.connected ? l.kbSend : l.kbSendOffline),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: SizedBox(
+                    height: 54,
+                    child: FilledButton.tonalIcon(
+                      onPressed: _busy
+                          ? null
+                          : () async {
+                              final ok = await context
+                                  .read<KeySender>()
+                                  .rawKey(0, const [K.enter]);
+                              if (!context.mounted) return;
+                              if (!ok) {
+                                showToast(context, l.sendFailedOffline, error: true);
+                              }
+                            },
+                      icon: const Icon(Icons.keyboard_return, size: 18),
+                      label: Text(l.kbEnter,
+                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ),
+              ],
             ),
             if (_busy)
               Padding(
@@ -196,57 +230,6 @@ class _KeyboardPageState extends State<KeyboardPage> {
                   minHeight: 3,
                 ),
               ),
-
-            const SizedBox(height: 12),
-
-            // Return is the most frequently used key while editing text, so it
-            // is rendered at full width and given visual priority.
-            SizedBox(
-              height: 62,
-              width: double.infinity,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: scheme.primaryContainer,
-                  foregroundColor: scheme.onPrimaryContainer,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                onPressed: _busy
-                    ? null
-                    : () async {
-                        final ok =
-                            await context.read<KeySender>().rawKey(0, const [K.enter]);
-                        if (!context.mounted) return;
-                        if (!ok) showToast(context, l.sendFailedOffline, error: true);
-                      },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.keyboard_return, size: 26),
-                    const SizedBox(width: 10),
-                    Text(
-                      l.kbEnter,
-                      style: const TextStyle(
-                          fontSize: 19, fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        l.kbEnterHint,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w400,
-                          color: scheme.onPrimaryContainer.withValues(alpha: 0.75),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
 
             const SizedBox(height: 20),
             Row(
