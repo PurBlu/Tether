@@ -1,18 +1,12 @@
-# Tether
+<h4 align="right"><strong>English</strong> | <a href="README.zh-CN.md">简体中文</a></h4>
+<p align="center">
+    <img src=assets/icon/app_icon.png width=138/>
+</p>
+<h1 align="center">Tether</h1>
+<p align="center"><strong>Tether turns an Android phone into a wireless keyboard and mouse for macOS over the Classic Bluetooth HID profile. The phone appears to macOS as a standard Bluetooth keyboard/trackpad pair — no companion app, no driver, and no network connection is required on the Mac side.</strong></p>
 
-<img src="assets/icon/app_icon.png" width="112" alt="Tether icon">
-
-[English](README.md) | [简体中文](README.zh-CN.md)
-
-Tether turns an Android phone into a wireless keyboard and mouse for macOS over the
-Classic Bluetooth HID profile. The phone appears to macOS as a standard Bluetooth
-keyboard/trackpad pair — no companion app, no driver, and no network connection is
-required on the Mac side.
-
-- **Platform:** Android 9 (API 28) and above
-- **Target host:** macOS 12 and above
-
----
+<p align="center"><strong>**Platform:** Android 9 (API 28) and above</strong></p>
+<p align="center"><strong>**Target host:** macOS 12 and above</strong></p>
 
 
 ## Overview
