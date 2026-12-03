@@ -15,6 +15,8 @@ required on the Mac side.
 
 ---
 
+## Screenshots
+
 <table>
     <tr>
         <td>Touchpad
