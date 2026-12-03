@@ -15,6 +15,19 @@ required on the Mac side.
 
 ---
 
+<table>
+    <tr>
+        <td>Touchpad
+        </td>
+        <td>Keyboard
+        </td>
+    </tr>
+    <tr>
+        <td><img src=[https://raw.githubusercontent.com/tw93/static/main/pake/WeRead.jpg](https://github.com/user-attachments/assets/45c46fcc-376b-43dc-ac84-d5ac3187bfb6) width=600/></td>
+        <td><img src=[https://raw.githubusercontent.com/tw93/static/main/pake/Twitter.jpg](https://github.com/user-attachments/assets/36267b05-7d7f-4018-9acf-26792d6bf5f8) width=600/></td>
+    </tr>
+
+
 ## Overview
 
 The application registers a composite HID device (mouse, keyboard, and consumer
